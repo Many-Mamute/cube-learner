@@ -25,7 +25,7 @@ jobs:
           - {variant: reuse8, d_model: 96, layers: 3, reuse: 8}
     concurrency:
       group: ${{ matrix.variant == 'main' && 'train' || format('train-{0}', matrix.variant) }}
-      cancel-in-progress: false   # running jobs finish; new code starts at the next run
+      cancel-in-progress: true    # TEMPORARY: apply the depth-margin fix to running jobs now
     steps:
       - uses: actions/checkout@v4
         with:

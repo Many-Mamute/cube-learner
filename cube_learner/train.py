@@ -219,7 +219,7 @@ def main():
         t_step = time.time()
         # label a quarter-batch of new cubes, add them to the pool, train on a sample of the pool
         fresh = max(1, B // REUSE)
-        depth = rng.integers(0, k + 1, fresh)
+        depth = rng.integers(0, k + 3, fresh)          # 2 beyond K: its neighbours get trained too
         fp, fr = cube.scramble(fresh, depth, rng)
         fy = training_targets(target, cube, fp, fr).astype(np.float32)
         if n in pools:
