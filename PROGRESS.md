@@ -1,6 +1,6 @@
 # Cube learner progress
 
-Updated 2026-12-18 17:29 UTC · run 1 · 1,308 training steps · 0.2 h of training
+Updated 2026-12-18 17:42 UTC · run 2 · 2,614 training steps · 0.3 h of training
 
 **Now learning: 2x2**
 
@@ -20,6 +20,11 @@ Updated 2026-12-18 17:29 UTC · run 1 · 1,308 training steps · 0.2 h of traini
 
 | When (UTC) | Size | Depth K | Loss | Steps/min |
 |---|---|---|---|---|
+| 12-18 17:42 | 2x2 | 2 | 0.000 | 130 |
+| 12-18 17:40 | 2x2 | 2 | 0.000 | 130 |
+| 12-18 17:38 | 2x2 | 2 | 0.000 | 130 |
+| 12-18 17:36 | 2x2 | 2 | 0.000 | 131 |
+| 12-18 17:34 | 2x2 | 2 | 0.000 | 131 |
 | 12-18 17:27 | 2x2 | 2 | 0.006 | 131 |
 | 12-18 17:23 | 2x2 | 1 | 0.004 | 133 |
 
