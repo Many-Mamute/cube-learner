@@ -224,6 +224,18 @@ def main():
     args = ap.parse_args()
     torch.set_num_threads(os.cpu_count() or 2)
     t_end = time.time() + args.minutes * 60
+    if os.environ.get("PUSH_PROGRESS"):
+        # Runs should finish just before 00:30, 06:30, 12:30 or 18:30 UTC (Campante's awake hours).
+        # A run that started late (e.g. queued behind another) trains only until the next of those.
+        now = time.gmtime()
+        mins_now = now.tm_hour * 60 + now.tm_min
+        ends = [h * 60 + 30 - 12 for h in (0, 6, 12, 18, 24)]          # 12 min left for the final test and save
+        nxt = min(e for e in ends if e > mins_now + 20)
+        t_end = min(t_end, time.time() + (nxt - mins_now) * 60)
+        if t_end - time.time() < 20 * 60:
+            print("too close to the next finish time; skipping this run", flush=True)
+            return
+        print(f"training for {(t_end - time.time()) / 60:.0f} minutes", flush=True)
     state = load_state(); state["runs"] += 1
     state.setdefault("cap_seconds", {str(n): 0.0 for n in SIZES})
     state["settings"] = f"width {os.environ.get('D_MODEL', 96)}, layers {os.environ.get('LAYERS', 3)}, reuse {REUSE}"
