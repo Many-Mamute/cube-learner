@@ -58,8 +58,18 @@ def load_state():
             "train_seconds": 0.0, "runs": 0, "history": [], "evals": [],
             "cap_seconds": {str(n): 0.0 for n in SIZES}}
 
+def model_config(net):
+    return {"format_version": 1, "d_model": net.d, "layers": net.layers, "heads": net.heads,
+            "features": "per piece: current position/k (3), home position/k (3), rotation matrix (9, row-major), "
+                        "type one-hot corner/edge/centre (3); see FORMAT.md",
+            "output": "estimated quarter turns left (every single-layer quarter turn = 1)"}
+
 def save(state, net, target, opt):
     os.makedirs(CKPT, exist_ok=True)
+    # portable copies: plain numbers + a description, readable without this code (see FORMAT.md)
+    np.savez(f"{CKPT}/weights.npz", **{k: v.detach().numpy() for k, v in net.state_dict().items()})
+    with open(f"{CKPT}/model_config.json", "w") as f:
+        json.dump(model_config(net), f, indent=1)
     torch.save({"net": net.state_dict(), "target": target.state_dict(), "opt": opt.state_dict()}, f"{CKPT}/model.pt.tmp")
     os.replace(f"{CKPT}/model.pt.tmp", f"{CKPT}/model.pt")
     with open(f"{CKPT}/state.json", "w") as f:
@@ -67,7 +77,7 @@ def save(state, net, target, opt):
     write_progress(state)
     if os.environ.get("PUSH_PROGRESS"):
         # share PROGRESS.md during the run (the model itself is committed once, at the end)
-        for cmd in (["git", "add", "PROGRESS.md", "progress"], ["git", "commit", "-qm", "Progress update"],
+        for cmd in (["git", "add", "PROGRESS.md", "progress", "benchmarks"], ["git", "commit", "-qm", "Progress update"],
                     ["git", "pull", "-q", "--rebase", "-X", "theirs"], ["git", "push", "-q"]):
             subprocess.run(cmd, capture_output=True)
 
@@ -93,11 +103,25 @@ def greedy_rate(net, cube, k, rng, n=200):
         done |= cube.is_solved(pos, rot)
     return float(done.mean())
 
+def benchmark(cube):
+    """A fixed list of 100 random 100-move scrambles per size, saved as move names, so every
+    version of the program (and any future engine) is tested on exactly the same cubes."""
+    path = f"benchmarks/{cube.n}x{cube.n}.json"
+    if not os.path.exists(path):
+        r = np.random.default_rng(1000 + cube.n)
+        os.makedirs("benchmarks", exist_ok=True)
+        with open(path, "w") as f:
+            json.dump([" ".join(cube.move_name(int(m)) for m in r.integers(0, cube.M, 100)) for _ in range(100)], f, indent=0)
+    with open(path) as f:
+        return json.load(f)
+
 def evaluate(net, cube, rng, count):
-    """A* on fully random cubes. For the 2x2 also compare with the exact shortest length."""
+    """A* on the fixed benchmark cubes. For the 2x2 also compare with the exact shortest length."""
     res = {"size": cube.n, "solved": 0, "count": count, "lengths": [], "optimal": [], "nodes": []}
-    for _ in range(count):
-        pos, rot = cube.scramble(1, np.array([100]), rng)
+    for scramble in benchmark(cube)[:count]:
+        pos, rot = cube.solved(1)
+        for name in scramble.split():
+            pos, rot = cube.apply(pos, rot, cube.move_index(name))
         path, nodes = solve(net, cube, pos, rot, max_nodes=EVAL_NODES[cube.n])
         res["nodes"].append(nodes)
         if path is not None:
@@ -168,7 +192,16 @@ def main():
     opt = torch.optim.Adam(net.parameters(), lr=3e-4)
     if os.path.exists(f"{CKPT}/model.pt"):
         ck = torch.load(f"{CKPT}/model.pt")
-        net.load_state_dict(ck["net"]); target.load_state_dict(ck["target"]); opt.load_state_dict(ck["opt"])
+        # keep every saved weight whose shape still fits, so a changed network keeps what it learned
+        own = net.state_dict()
+        keep = {k: v for k, v in ck["net"].items() if k in own and own[k].shape == v.shape}
+        net.load_state_dict(keep, strict=False)
+        tk = {k: v for k, v in ck["target"].items() if k in own and own[k].shape == v.shape}
+        target.load_state_dict(tk, strict=False)
+        if len(keep) == len(own) == len(ck["net"]):
+            opt.load_state_dict(ck["opt"])
+        else:
+            print(f"network changed: kept {len(keep)}/{len(own)} weight tensors", flush=True)
     else:
         target.load_state_dict(net.state_dict())
     target.eval()

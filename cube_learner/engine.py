@@ -135,7 +135,11 @@ class Cube:
         return [p.tobytes() + r.tobytes() for p, r in zip(pos, rot)]
 
     def move_name(self, m):
+        """SiGN-style: R = outer right layer, 2R = second layer from the right, ' = anticlockwise."""
         axis, h, q = self.moves[m]
         layer = (self.k - h) // 2
         d = "" if m % 2 == 0 else "'"
-        return f"{'RUF'[axis]}{layer + 1 if layer else ''}{d}"
+        return f"{layer + 1 if layer else ''}{'RUF'[axis]}{d}"
+
+    def move_index(self, name):
+        return [self.move_name(m) for m in range(self.M)].index(name)
