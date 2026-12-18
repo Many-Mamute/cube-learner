@@ -152,16 +152,16 @@ def main():
         if since_update >= 500 and (np.mean(losses[-200:]) < 0.05 or since_update >= 2000):
             target.load_state_dict(net.state_dict()); state["target_updates"] += 1; since_update = 0
 
-        if state["steps"] % 500 == 0:
+        if state["steps"] % 250 == 0:
             cur = SIZES[state["size_index"]]; ccube = cubes[cur]; ck = state["kmax"][str(cur)]
             rate = greedy_rate(net, ccube, ck, rng)
             mins = (time.time() - t_log) / 60
             state["history"].append({"time": time.strftime("%m-%d %H:%M", time.gmtime()), "size": cur, "k": ck,
-                                     "loss": float(np.mean(losses[-500:])), "greedy": rate,
+                                     "loss": float(np.mean(losses[-250:])), "greedy": rate,
                                      "rate": (state["steps"] - steps_at_log) / max(mins, 1e-9)})
             state["history"] = state["history"][-300:]
             steps_at_log, t_log = state["steps"], time.time()
-            print(f"step {state['steps']}: {cur}x{cur} K={ck} loss={np.mean(losses[-500:]):.3f} greedy={rate:.2f}", flush=True)
+            print(f"step {state['steps']}: {cur}x{cur} K={ck} loss={np.mean(losses[-250:]):.3f} greedy={rate:.2f}", flush=True)
             if rate >= 0.85 and ck < DEPTH_CAP[cur]:
                 state["kmax"][str(cur)] = ck + 1
             elif ck >= DEPTH_CAP[cur] and state["size_index"] < len(SIZES) - 1 and state["steps"] % 5000 == 0:
