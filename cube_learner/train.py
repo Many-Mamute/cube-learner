@@ -45,6 +45,8 @@ VARIANT = os.environ.get("VARIANT", "main")
 CKPT = f"checkpoint/{VARIANT}"
 
 def load_state():
+    if os.environ.get("PUSH_PROGRESS"):
+        restore_models()
     if VARIANT == "main" and os.path.exists("checkpoint/state.json"):
         os.makedirs(CKPT, exist_ok=True)                     # older layout: one model at checkpoint/
         for f in ("state.json", "model.pt"):
@@ -76,10 +78,43 @@ def save(state, net, target, opt):
         json.dump(state, f)
     write_progress(state)
     if os.environ.get("PUSH_PROGRESS"):
-        # share PROGRESS.md during the run (the model itself is committed once, at the end)
-        for cmd in (["git", "add", "PROGRESS.md", "progress", "benchmarks"], ["git", "commit", "-qm", "Progress update"],
+        push_models()
+        # share progress and the small state file during the run
+        for cmd in (["git", "add", "PROGRESS.md", "progress", "benchmarks", f"{CKPT}/state.json", f"{CKPT}/model_config.json"], ["git", "commit", "-qm", "Progress update"],
                     ["git", "pull", "-q", "--rebase", "-X", "theirs"], ["git", "push", "-q"]):
             subprocess.run(cmd, capture_output=True)
+
+MODEL_FILES = ["model.pt", "weights.npz", "model_config.json", "state.json"]
+
+def push_models():
+    """Save the model files as a single commit on branch models-<variant>, replacing the last one.
+    Keeping them off main stops the repository growing by megabytes every run. A separate git
+    index is used so the training checkout is not touched."""
+    env = dict(os.environ, GIT_INDEX_FILE=f"/tmp/models-index-{VARIANT}")
+    run = lambda *c: subprocess.run(c, capture_output=True, text=True, env=env)
+    run("git", "read-tree", "--empty")
+    for f in MODEL_FILES:
+        if os.path.exists(f"{CKPT}/{f}"):
+            h = run("git", "hash-object", "-w", f"{CKPT}/{f}").stdout.strip()
+            run("git", "update-index", "--add", "--cacheinfo", f"100644,{h},{CKPT}/{f}")
+    tree = run("git", "write-tree").stdout.strip()
+    commit = run("git", "commit-tree", tree, "-m", f"{VARIANT} model {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}").stdout.strip()
+    if commit:
+        run("git", "push", "-q", "-f", "origin", f"{commit}:refs/heads/models-{VARIANT}")
+
+def restore_models():
+    """Fetch the latest saved model of this variant from branch models-<variant>, if there is one."""
+    r = subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", f"models-{VARIANT}"], capture_output=True)
+    if r.returncode != 0:
+        return False
+    os.makedirs(CKPT, exist_ok=True)
+    for f in MODEL_FILES:
+        b = subprocess.run(["git", "show", f"FETCH_HEAD:{CKPT}/{f}"], capture_output=True)
+        if b.returncode == 0:
+            with open(f"{CKPT}/{f}", "wb") as out:
+                out.write(b.stdout)
+    print(f"restored {VARIANT} from branch models-{VARIANT}", flush=True)
+    return True
 
 def training_targets(target, cube, pos, rot):
     NP, NR = cube.neighbours(pos, rot)
@@ -88,8 +123,9 @@ def training_targets(target, cube, pos, rot):
     y[cube.is_solved(pos, rot)] = 0.0
     return y
 
-def greedy_rate(net, cube, k, rng, n=200):
+def greedy_rate(net, cube, k, rng, n=None):
     """Share of depth-k scrambles solved by always taking the move the network likes best."""
+    n = n or {2: 200, 3: 200, 4: 100, 5: 50}[cube.n]
     pos, rot = cube.scramble(n, np.full(n, k), rng)
     done = cube.is_solved(pos, rot)
     for _ in range(2 * k + 2):
@@ -115,10 +151,14 @@ def benchmark(cube):
     with open(path) as f:
         return json.load(f)
 
-def evaluate(net, cube, rng, count):
+def evaluate(net, cube, rng, count, max_minutes=15):
     """A* on the fixed benchmark cubes. For the 2x2 also compare with the exact shortest length."""
-    res = {"size": cube.n, "solved": 0, "count": count, "lengths": [], "optimal": [], "nodes": []}
+    res = {"size": cube.n, "solved": 0, "count": 0, "lengths": [], "optimal": [], "nodes": []}
+    t_stop = time.time() + max_minutes * 60
     for scramble in benchmark(cube)[:count]:
+        if time.time() > t_stop:
+            break                                       # keep the run inside GitHub's 6-hour limit
+        res["count"] += 1
         pos, rot = cube.solved(1)
         for name in scramble.split():
             pos, rot = cube.apply(pos, rot, cube.move_index(name))
@@ -231,7 +271,16 @@ def main():
         y = torch.from_numpy(fy[pick])
         pred = net(torch.from_numpy(cube.features(pos, rot)), n)
         loss = torch.nn.functional.mse_loss(pred, y)
-        opt.zero_grad(); loss.backward(); opt.step()
+        if not torch.isfinite(loss):
+            # a broken step: go back to the frozen copy and take smaller steps
+            net.load_state_dict(target.state_dict())
+            for g in opt.param_groups:
+                g["lr"] *= 0.5
+            print("non-finite loss: restored frozen copy, halved learning rate", flush=True)
+            continue
+        opt.zero_grad(); loss.backward()
+        torch.nn.utils.clip_grad_norm_(net.parameters(), 5.0)
+        opt.step()
         losses.append(loss.item()); state["steps"] += 1; since_update += 1
         if k >= DEPTH_CAP[n] and n == SIZES[state["size_index"]]:
             state["cap_seconds"][str(n)] += time.time() - t_step
@@ -251,13 +300,19 @@ def main():
             state["history"] = state["history"][-300:]
             steps_at_log, t_log = state["steps"], time.time()
             print(f"step {state['steps']}: {cur}x{cur} K={ck} loss={np.mean(losses[-250:]):.3f} greedy={rate:.2f}", flush=True)
-            if rate >= 0.85 and ck < DEPTH_CAP[cur]:
+            state.setdefault("k_steps", {})
+            state["k_steps"][str(cur)] = state["k_steps"].get(str(cur), 0) + 250
+            # move on when walking straight to solved works 85% of the time, or after 5,000 steps
+            # at this depth anyway (deep cubes need search, not a straight walk; training covers
+            # every depth up to K + 2, so nothing is skipped)
+            if ck < DEPTH_CAP[cur] and (rate >= 0.85 or state["k_steps"][str(cur)] >= 5000):
                 state["kmax"][str(cur)] = ck + 1
+                state["k_steps"][str(cur)] = 0
             elif (ck >= DEPTH_CAP[cur] and state["size_index"] < len(SIZES) - 1 and state["steps"] % 5000 == 0
                   and state["cap_seconds"][str(cur)] >= MIN_HOURS_AT_CAP * 3600):
                 e = evaluate(net, ccube, rng, 20)
                 e["time"] = time.strftime("%m-%d %H:%M", time.gmtime()); state["evals"].append(e)
-                if e["solved"] >= 0.95 * e["count"]:
+                if e["count"] >= 10 and e["solved"] >= 0.95 * e["count"]:
                     state["size_index"] += 1
                     print(f"  -> moving up to {SIZES[state['size_index']]}x{SIZES[state['size_index']]}", flush=True)
 
