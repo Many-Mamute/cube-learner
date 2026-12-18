@@ -13,6 +13,8 @@ import torch.nn as nn
 
 class ValueNet(nn.Module):
     def __init__(self, d=96, layers=3, heads=4):
+        import os
+        d = int(os.environ.get("D_MODEL", d)); layers = int(os.environ.get("LAYERS", layers))
         super().__init__()
         self.embed = nn.Sequential(nn.Linear(18, d), nn.ReLU(), nn.Linear(d, d))
         layer = nn.TransformerEncoderLayer(d, heads, dim_feedforward=2 * d, dropout=0.0,

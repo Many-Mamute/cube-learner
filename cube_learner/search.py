@@ -14,7 +14,7 @@ import torch
 
 def estimate(net, cube, pos, rot, chunk=4096):
     out = []
-    with torch.no_grad():
+    with torch.inference_mode():          # faster than no_grad: skips autograd bookkeeping
         for i in range(0, len(pos), chunk):
             x = torch.from_numpy(cube.features(pos[i:i + chunk], rot[i:i + chunk]))
             out.append(net(x, cube.n).numpy())

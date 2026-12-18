@@ -16,8 +16,15 @@ HOW IT LEARNS ("approximate value iteration", the DeepCubeA idea)
 CURRICULA (easy to hard)
   - Scramble depth: K starts at 1 and goes up by one each time the network can walk
     straight to solved from depth-K scrambles 85% of the time.
-  - Cube size: 2x2 -> 3x3 -> 4x4 -> 5x5. It moves up when K reaches the size's cap
-    AND the A* search solves 95% of fully random cubes of that size. A quarter of
+  - Cube size: 2x2 -> 3x3 -> 4x4 -> 5x5. It moves up only after it has trained for
+    at least MIN_HOURS_AT_CAP hours with K at the size's cap, AND the A* search solves
+    95% of fully random cubes of that size.
+
+SPEED-UP: ANSWER REUSE
+  Working out training answers (scoring every neighbour with the frozen network) is
+  ~75-90% of the cost of a step. Those answers cannot change until the frozen copy is
+  updated, so each answer is kept in a pool and trained on about REUSE times instead
+  of once. The pool is emptied whenever the frozen copy updates. A quarter of
     each batch keeps practising earlier sizes so it does not forget them.
 """
 
@@ -31,16 +38,25 @@ from .search import solve, estimate, optimal_length_2x2
 SIZES = [2, 3, 4, 5]
 DEPTH_CAP = {2: 14, 3: 30, 4: 50, 5: 70}
 BATCH = {2: 512, 3: 256, 4: 128, 5: 64}
+MIN_HOURS_AT_CAP = 3.0
+REUSE = int(os.environ.get("REUSE", 4))
 EVAL_NODES = {2: 20_000, 3: 30_000, 4: 20_000, 5: 15_000}
-CKPT = "checkpoint"
+VARIANT = os.environ.get("VARIANT", "main")
+CKPT = f"checkpoint/{VARIANT}"
 
 def load_state():
+    if VARIANT == "main" and os.path.exists("checkpoint/state.json"):
+        os.makedirs(CKPT, exist_ok=True)                     # older layout: one model at checkpoint/
+        for f in ("state.json", "model.pt"):
+            if os.path.exists(f"checkpoint/{f}"):
+                os.replace(f"checkpoint/{f}", f"{CKPT}/{f}")
     path = f"{CKPT}/state.json"
     if os.path.exists(path):
         with open(path) as f:
             return json.load(f)
     return {"size_index": 0, "kmax": {str(n): 1 for n in SIZES}, "steps": 0, "target_updates": 0,
-            "train_seconds": 0.0, "runs": 0, "history": [], "evals": []}
+            "train_seconds": 0.0, "runs": 0, "history": [], "evals": [],
+            "cap_seconds": {str(n): 0.0 for n in SIZES}}
 
 def save(state, net, target, opt):
     os.makedirs(CKPT, exist_ok=True)
@@ -51,7 +67,7 @@ def save(state, net, target, opt):
     write_progress(state)
     if os.environ.get("PUSH_PROGRESS"):
         # share PROGRESS.md during the run (the model itself is committed once, at the end)
-        for cmd in (["git", "add", "PROGRESS.md"], ["git", "commit", "-qm", "Progress update"],
+        for cmd in (["git", "add", "PROGRESS.md", "progress"], ["git", "commit", "-qm", "Progress update"],
                     ["git", "pull", "-q", "--rebase", "-X", "theirs"], ["git", "push", "-q"]):
             subprocess.run(cmd, capture_output=True)
 
@@ -95,11 +111,11 @@ def write_progress(state):
     lines = ["# Cube learner progress", "",
              f"Updated {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())} · run {state['runs']} · "
              f"{state['steps']:,} training steps · {state['train_seconds']/3600:.1f} h of training", "",
-             f"**Now learning: {n}x{n}**", "", "| Size | Scramble depth reached | Cap |", "|---|---|---|"]
+             f"**Now learning: {n}x{n}**", "", "| Size | Scramble depth reached | Cap | Time at cap (needs 3 h) |", "|---|---|---|---|"]
     for s in SIZES:
         k = state["kmax"][str(s)]
         bar = "█" * round(10 * k / DEPTH_CAP[s]) + "░" * (10 - round(10 * k / DEPTH_CAP[s]))
-        lines.append(f"| {s}x{s} | {bar} {k} | {DEPTH_CAP[s]} |")
+        lines.append(f"| {s}x{s} | {bar} {k} | {DEPTH_CAP[s]} | {state.get('cap_seconds', {}).get(str(s), 0)/3600:.1f} h |")
     lines += ["", "## Tests on fully random cubes (A* search)", "",
               "| When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |", "|---|---|---|---|---|---|"]
     for e in state["evals"][-12:][::-1]:
@@ -110,8 +126,32 @@ def write_progress(state):
     for h in state["history"][-15:][::-1]:
         lines.append(f"| {h['time']} | {h['size']}x{h['size']} | {h['k']} | {h['loss']:.3f} | {h['rate']:.0f} |")
     lines += ["", "Moves count every single-layer quarter turn (inner slices included) as one move."]
-    with open("PROGRESS.md", "w") as f:
+    lines[0] = f"# Cube learner progress: variant `{VARIANT}`"
+    os.makedirs("progress", exist_ok=True)
+    with open(f"progress/{VARIANT}.md", "w") as f:
         f.write("\n".join(lines) + "\n")
+    write_summary()
+
+def write_summary():
+    """PROGRESS.md: one line per variant, from every variant's saved state."""
+    rows = ["# Cube learner progress", "",
+            f"Updated {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}. Several variants train side by side; "
+            "tap a name for its details.", "",
+            "| Variant | Settings | Learning | Depth reached | Steps | Hours | Latest test |", "|---|---|---|---|---|---|---|"]
+    for v in sorted(os.listdir("checkpoint")) if os.path.isdir("checkpoint") else []:
+        path = f"checkpoint/{v}/state.json"
+        if not os.path.exists(path):
+            continue
+        with open(path) as f:
+            st = json.load(f)
+        n = SIZES[st["size_index"]]
+        depth = " · ".join(f"{s}x{s}: {st['kmax'][str(s)]}/{DEPTH_CAP[s]}" for s in SIZES if st["kmax"][str(s)] > 1 or s == n)
+        e = st["evals"][-1] if st["evals"] else None
+        test = f"{e['size']}x{e['size']} {e['solved']}/{e['count']} solved" if e else "-"
+        rows.append(f"| [{v}](progress/{v}.md) | {st.get('settings', '')} | {n}x{n} | {depth} | {st['steps']:,} | "
+                    f"{st['train_seconds']/3600:.1f} | {test} |")
+    with open("PROGRESS.md", "w") as f:
+        f.write("\n".join(rows) + "\n")
 
 def main():
     ap = argparse.ArgumentParser()
@@ -121,6 +161,9 @@ def main():
     torch.set_num_threads(os.cpu_count() or 2)
     t_end = time.time() + args.minutes * 60
     state = load_state(); state["runs"] += 1
+    state.setdefault("cap_seconds", {str(n): 0.0 for n in SIZES})
+    state["settings"] = f"width {os.environ.get('D_MODEL', 96)}, layers {os.environ.get('LAYERS', 3)}, reuse {REUSE}"
+    pools = {}                                                     # size -> (pos, rot, answers)
     net, target = ValueNet(), ValueNet()
     opt = torch.optim.Adam(net.parameters(), lr=3e-4)
     if os.path.exists(f"{CKPT}/model.pt"):
@@ -140,17 +183,30 @@ def main():
             n = SIZES[rng.integers(0, state["size_index"])]       # keep practising smaller cubes
         cube, k = cubes[n], state["kmax"][str(n)]
         B = BATCH[n]
-        depth = rng.integers(0, k + 1, B)
-        pos, rot = cube.scramble(B, depth, rng)
-        y = torch.from_numpy(training_targets(target, cube, pos, rot).astype(np.float32))
+        t_step = time.time()
+        # label a quarter-batch of new cubes, add them to the pool, train on a sample of the pool
+        fresh = max(1, B // REUSE)
+        depth = rng.integers(0, k + 1, fresh)
+        fp, fr = cube.scramble(fresh, depth, rng)
+        fy = training_targets(target, cube, fp, fr).astype(np.float32)
+        if n in pools:
+            P0, R0, Y0 = pools[n]
+            fp, fr, fy = np.concatenate([P0, fp])[-B * 16:], np.concatenate([R0, fr])[-B * 16:], np.concatenate([Y0, fy])[-B * 16:]
+        pools[n] = (fp, fr, fy)
+        pick = rng.integers(0, len(fy), B)
+        pos, rot = fp[pick], fr[pick]
+        y = torch.from_numpy(fy[pick])
         pred = net(torch.from_numpy(cube.features(pos, rot)), n)
         loss = torch.nn.functional.mse_loss(pred, y)
         opt.zero_grad(); loss.backward(); opt.step()
         losses.append(loss.item()); state["steps"] += 1; since_update += 1
+        if k >= DEPTH_CAP[n] and n == SIZES[state["size_index"]]:
+            state["cap_seconds"][str(n)] += time.time() - t_step
 
         # frozen copy catches up when training has settled (or every 2,000 steps at most)
         if since_update >= 500 and (np.mean(losses[-200:]) < 0.05 or since_update >= 2000):
             target.load_state_dict(net.state_dict()); state["target_updates"] += 1; since_update = 0
+            pools.clear()                                          # old answers are out of date now
 
         if state["steps"] % 250 == 0:
             cur = SIZES[state["size_index"]]; ccube = cubes[cur]; ck = state["kmax"][str(cur)]
@@ -164,7 +220,8 @@ def main():
             print(f"step {state['steps']}: {cur}x{cur} K={ck} loss={np.mean(losses[-250:]):.3f} greedy={rate:.2f}", flush=True)
             if rate >= 0.85 and ck < DEPTH_CAP[cur]:
                 state["kmax"][str(cur)] = ck + 1
-            elif ck >= DEPTH_CAP[cur] and state["size_index"] < len(SIZES) - 1 and state["steps"] % 5000 == 0:
+            elif (ck >= DEPTH_CAP[cur] and state["size_index"] < len(SIZES) - 1 and state["steps"] % 5000 == 0
+                  and state["cap_seconds"][str(cur)] >= MIN_HOURS_AT_CAP * 3600):
                 e = evaluate(net, ccube, rng, 20)
                 e["time"] = time.strftime("%m-%d %H:%M", time.gmtime()); state["evals"].append(e)
                 if e["solved"] >= 0.95 * e["count"]:
