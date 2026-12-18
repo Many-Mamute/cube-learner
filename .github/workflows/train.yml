@@ -10,7 +10,7 @@ on:
 
 concurrency:
   group: train
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}   # new code replaces a running job
 
 permissions:
   contents: write
@@ -29,7 +29,12 @@ jobs:
       - name: Install
         run: pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - name: Train
-        run: python -m cube_learner.train --minutes 315 --save-every 10 | tee train.log
+        env:
+          PUSH_PROGRESS: "1"
+        run: |
+          git config user.name "cube-learner bot"
+          git config user.email "actions@users.noreply.github.com"
+          python -m cube_learner.train --minutes 315 --save-every 10 | tee train.log
       - name: Save progress
         if: always()
         run: |

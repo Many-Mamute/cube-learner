@@ -21,7 +21,7 @@ CURRICULA (easy to hard)
     each batch keeps practising earlier sizes so it does not forget them.
 """
 
-import argparse, json, os, time, math
+import argparse, json, os, time, math, subprocess
 import numpy as np
 import torch
 from .engine import Cube
@@ -49,6 +49,11 @@ def save(state, net, target, opt):
     with open(f"{CKPT}/state.json", "w") as f:
         json.dump(state, f)
     write_progress(state)
+    if os.environ.get("PUSH_PROGRESS"):
+        # share PROGRESS.md during the run (the model itself is committed once, at the end)
+        for cmd in (["git", "add", "PROGRESS.md"], ["git", "commit", "-qm", "Progress update"],
+                    ["git", "pull", "-q", "--rebase", "-X", "theirs"], ["git", "push", "-q"]):
+            subprocess.run(cmd, capture_output=True)
 
 def training_targets(target, cube, pos, rot):
     NP, NR = cube.neighbours(pos, rot)
