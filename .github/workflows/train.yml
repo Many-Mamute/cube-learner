@@ -25,8 +25,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: requirements.txt
       - name: Install
-        run: pip install numpy torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+        run: pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - name: Train
         run: python -m cube_learner.train --minutes 315 --save-every 10 | tee train.log
       - name: Save progress
@@ -34,7 +35,8 @@ jobs:
         run: |
           git config user.name "cube-learner bot"
           git config user.email "actions@users.noreply.github.com"
-          git add PROGRESS.md checkpoint
+          git add checkpoint
+          if [ -f PROGRESS.md ]; then git add PROGRESS.md; fi
           git commit -m "Training progress $(date -u '+%Y-%m-%d %H:%M')" || exit 0
           git pull --rebase -X ours || true
           git push
