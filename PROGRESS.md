@@ -1,9 +1,9 @@
 # Cube learner progress
 
-Updated 2026-12-18 23:42 UTC. Several variants train side by side; tap a name for its details.
+Updated 2026-12-18 23:52 UTC. Several variants train side by side; tap a name for its details.
 
 | Variant | Settings | Learning | Depth reached | Steps | Hours | Latest test |
 |---|---|---|---|---|---|---|
-| [big](progress/big.md) | width 160, layers 4, reuse 4 | 2x2 | 2x2: 10/14 | 41,909 | 5.8 | 2x2 30/30 solved |
+| [big](progress/big.md) | width 160, layers 4, reuse 4 | 2x2 | 2x2: 10/14 | 43,250 | 5.9 | 2x2 30/30 solved |
 | [main](progress/main.md) | width 96, layers 3, reuse 4 | 2x2 | 2x2: 11/14 | 151,979 | 5.8 | 2x2 30/30 solved |
 | [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 2x2 | 2x2: 10/14 | 187,067 | 5.4 | 2x2 30/30 solved |
