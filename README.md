@@ -1,0 +1,31 @@
+# cube-learner
+
+A neural network that teaches itself to solve Rubik's cubes, starting on the 2x2 and
+moving up to the 3x3, 4x4 and 5x5. It trains on GitHub Actions every 6 hours and needs
+nothing else once started. **Progress: [PROGRESS.md](PROGRESS.md).**
+
+## Ideas
+- **Learns "moves left" by itself** (approximate value iteration, as in DeepCubeA):
+  solved = 0; any other cube = 1 + the best estimate among the cubes one move away,
+  with a frozen copy of the network giving those estimates.
+- **Easy to hard, twice:** scrambles get longer as it gets accurate; it moves to a
+  bigger cube once it reaches the depth cap and solves 95% of fully random cubes.
+- **Sees pieces, not stickers:** each piece = where it is, where it belongs, how it is
+  turned, its type. A transformer reads any number of pieces, so one network serves
+  every size and keeps what it learned.
+- **Solves with batched weighted A*:** explores the cubes with the best
+  0.6 x moves made + estimated moves left, scoring thousands at once.
+
+## Speed-ups
+- Whole batches of cubes are numpy arrays; a move is one array operation.
+- Every neighbour of a training batch is scored in one network call.
+- Whole-cube rotations are removed (each cube is turned back to a standard
+  orientation after every move), so rotated copies are not learned separately.
+- Saves every 10 minutes and resumes after each run.
+
+## Files
+- `cube_learner/engine.py` - batch cube engine for any size
+- `cube_learner/model.py` - the network
+- `cube_learner/search.py` - A* solver and exact 2x2 scorer
+- `cube_learner/train.py` - training loop, curricula, saving, PROGRESS.md
+- `.github/workflows/train.yml` - the 6-hourly schedule
