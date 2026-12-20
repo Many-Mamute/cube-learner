@@ -1,13 +1,13 @@
 # Cube learner progress: variant `reuse8`
 
-Updated 2026-12-20 15:11 UTC · run 9 · 534,500 training steps · 31.1 h of training
+Updated 2026-12-20 15:22 UTC · run 9 · 535,074 training steps · 31.3 h of training
 
 **Now learning: 3x3**
 
 | Size | Scramble depth reached | Cap | Time at cap (needs 3 h) |
 |---|---|---|---|
 | 2x2 | ██████████ 14 | 14 | 3.0 h |
-| 3x3 | ██████████ 30 | 30 | 3.6 h |
+| 3x3 | ██████████ 30 | 30 | 3.7 h |
 | 4x4 | ░░░░░░░░░░ 1 | 50 | 0.0 h |
 | 5x5 | ░░░░░░░░░░ 1 | 70 | 0.0 h |
 
@@ -15,6 +15,7 @@ Updated 2026-12-20 15:11 UTC · run 9 · 534,500 training steps · 31.1 h of tra
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-20 15:21 | 3x3 | 0/3 | - | - | 30,214 |
 | 12-20 14:39 | 3x3 | 0/3 | - | - | 30,214 |
 | 12-20 13:58 | 3x3 | 0/3 | - | - | 30,214 |
 | 12-20 13:16 | 3x3 | 0/3 | - | - | 30,214 |
@@ -26,12 +27,13 @@ Updated 2026-12-20 15:11 UTC · run 9 · 534,500 training steps · 31.1 h of tra
 | 12-19 11:36 | 3x3 | 0/10 | - | - | 30,214 |
 | 12-19 09:20 | 2x2 | 20/20 | 10.6 | 10.6 | 1,843 |
 | 12-19 00:18 | 2x2 | 30/30 | 10.5 | 10.5 | 1,826 |
-| 12-18 23:20 | 2x2 | 30/30 | 10.5 | 10.5 | 1,826 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min |
 |---|---|---|---|---|
+| 12-20 15:15 | 3x3 | 30 | 0.115 | 141 |
+| 12-20 15:13 | 3x3 | 30 | 0.110 | 132 |
 | 12-20 15:11 | 3x3 | 30 | 0.106 | 141 |
 | 12-20 15:10 | 3x3 | 30 | 0.092 | 139 |
 | 12-20 15:08 | 3x3 | 30 | 0.127 | 137 |
@@ -45,7 +47,5 @@ Updated 2026-12-20 15:11 UTC · run 9 · 534,500 training steps · 31.1 h of tra
 | 12-20 14:54 | 3x3 | 30 | 0.118 | 140 |
 | 12-20 14:52 | 3x3 | 30 | 0.114 | 139 |
 | 12-20 14:50 | 3x3 | 30 | 0.121 | 142 |
-| 12-20 14:48 | 3x3 | 30 | 0.131 | 141 |
-| 12-20 14:47 | 3x3 | 30 | 0.123 | 144 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
