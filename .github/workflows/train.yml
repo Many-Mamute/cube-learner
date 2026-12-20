@@ -24,6 +24,7 @@ jobs:
           - {variant: main,  d_model: 96,  layers: 3, reuse: 4}
           - {variant: big,   d_model: 160, layers: 4, reuse: 4}
           - {variant: reuse8, d_model: 96, layers: 3, reuse: 8}
+          - {variant: mlp,   d_model: 96,  layers: 3, reuse: 4, arch: mlp}   # trial: plain network, ~4x more steps/min
     concurrency:
       group: ${{ matrix.variant == 'main' && 'train' || format('train-{0}', matrix.variant) }}
       cancel-in-progress: false   # running jobs finish; new code starts at the next run
@@ -45,6 +46,7 @@ jobs:
           D_MODEL: ${{ matrix.d_model }}
           LAYERS: ${{ matrix.layers }}
           REUSE: ${{ matrix.reuse }}
+          ARCH: ${{ matrix.arch || 'transformer' }}
         run: |
           git config user.name "cube-learner bot"
           git config user.email "actions@users.noreply.github.com"
