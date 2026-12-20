@@ -44,6 +44,12 @@ EVAL_NODES = {2: 20_000, 3: 30_000, 4: 20_000, 5: 15_000}
 BEAM_WIDTH = {3: 1000, 4: 500, 5: 300}     # beam search for 3x3 and up
 BEAM_DEPTH = {3: 80, 4: 150, 5: 220}
 VARIANT = os.environ.get("VARIANT", "main")
+# IMPROVED=1 turns on three changes from the 20 Dec diagnosis (see IMPROVEMENTS.md). Variants without it
+# train exactly as before, so they serve as the comparison.
+IMPROVED = os.environ.get("IMPROVED") == "1"
+REHEARSE = 0.10 if IMPROVED else 0.25          # share of batches spent on smaller, already-learned sizes
+SCREEN_EVERY = 15_000 if IMPROVED else 5_000   # steps between promotion screens once the cap hours are met
+MIN_DEPTH_GAP, MAX_K_STEPS = 0.3, 15_000       # curriculum: see depth_gap()
 CKPT = f"checkpoint/{VARIANT}"
 
 def load_state():
@@ -125,12 +131,27 @@ def restore_models():
     print(f"restored {VARIANT} from branch models-{VARIANT}", flush=True)
     return True
 
-def training_targets(target, cube, pos, rot):
+def training_targets(target, cube, pos, rot, net=None):
+    """1 + estimated moves left of the best neighbour (0 if solved).
+    With `net` (IMPROVED): the learning network CHOOSES the best neighbour and the frozen copy SCORES it
+    (the "double estimate" of Double DQN). Taking the minimum of 18 noisy guesses from one network
+    is biased low, which is why the 3x3 estimates flattened out at ~10-12 moves; choosing with one
+    network and scoring with the other removes most of that bias."""
     NP, NR = cube.neighbours(pos, rot)
     v = estimate(target, cube, NP, NR).reshape(len(pos), cube.M)
-    y = (1.0 + v).min(1)
+    if net is None:
+        y = (1.0 + v).min(1)
+    else:
+        pick = estimate(net, cube, NP, NR).reshape(len(pos), cube.M).argmin(1)
+        y = 1.0 + v[np.arange(len(pos)), pick]
     y[cube.is_solved(pos, rot)] = 0.0
     return y
+
+def depth_gap(net, cube, k, rng, n=200):
+    """How much further the network thinks depth-k scrambles are than depth-(k-2) ones. If it is near
+    zero the network can no longer tell them apart, so going deeper would only train on guesses."""
+    a = cube.scramble(n, np.full(n, k), rng); b = cube.scramble(n, np.full(n, max(k - 2, 0)), rng)
+    return float(estimate(net, cube, *a).mean() - estimate(net, cube, *b).mean())
 
 def greedy_rate(net, cube, k, rng, n=None):
     """Share of depth-k scrambles solved by always taking the move the network likes best."""
@@ -198,9 +219,10 @@ def write_progress(state):
         L = f"{np.mean(e['lengths']):.1f}" if e["lengths"] else "-"
         O = f"{np.mean([o for o in e['optimal'] if o is not None]):.1f}" if e["optimal"] else "-"
         lines.append(f"| {e['time']} | {e['size']}x{e['size']} | {e['solved']}/{e['count']} | {L} | {O} | {int(np.mean(e['nodes'])):,} |")
-    lines += ["", "## Training log (latest first)", "", "| When (UTC) | Size | Depth K | Loss | Steps/min |", "|---|---|---|---|---|"]
+    lines += ["", "## Training log (latest first)", "", "| When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |", "|---|---|---|---|---|---|"]
     for h in state["history"][-15:][::-1]:
-        lines.append(f"| {h['time']} | {h['size']}x{h['size']} | {h['k']} | {h['loss']:.3f} | {h['rate']:.0f} |")
+        lines.append(f"| {h['time']} | {h['size']}x{h['size']} | {h['k']} | {h['loss']:.3f} | {h['rate']:.0f} | {h['rand_est']:.1f} |" if "rand_est" in h else
+                     f"| {h['time']} | {h['size']}x{h['size']} | {h['k']} | {h['loss']:.3f} | {h['rate']:.0f} | - |")
     lines += ["", "Moves count every single-layer quarter turn (inner slices included) as one move."]
     lines[0] = f"# Cube learner progress: variant `{VARIANT}`"
     os.makedirs("progress", exist_ok=True)
@@ -252,9 +274,10 @@ def main():
         print(f"training for {(t_end - time.time()) / 60:.0f} minutes", flush=True)
     state = load_state(); state["runs"] += 1
     state.setdefault("cap_seconds", {str(n): 0.0 for n in SIZES})
+    extra = ", improved targets/curriculum" if IMPROVED else ""
     state["settings"] = (f"plain network, width {os.environ.get('MLP_WIDTH', 512)}, blocks {os.environ.get('MLP_BLOCKS', 2)}, reuse {REUSE}"
                          if os.environ.get("ARCH") == "mlp" else
-                         f"width {os.environ.get('D_MODEL', 96)}, layers {os.environ.get('LAYERS', 3)}, reuse {REUSE}")
+                         f"width {os.environ.get('D_MODEL', 96)}, layers {os.environ.get('LAYERS', 3)}, reuse {REUSE}") + extra
     pools = {}                                                     # size -> (pos, rot, answers)
     net, target = make_net(), make_net()
     opt = torch.optim.Adam(net.parameters(), lr=3e-4)
@@ -289,7 +312,7 @@ def main():
 
     while time.time() < t_end:
         n = SIZES[state["size_index"]]
-        if state["size_index"] > 0 and rng.random() < 0.25:
+        if state["size_index"] > 0 and rng.random() < REHEARSE:
             n = SIZES[rng.integers(0, state["size_index"])]       # keep practising smaller cubes
         cube, k = cubes[n], state["kmax"][str(n)]
         B = BATCH[n]
@@ -298,7 +321,7 @@ def main():
         fresh = max(1, B // REUSE)
         depth = rng.integers(0, k + 3, fresh)          # 2 beyond K: its neighbours get trained too
         fp, fr = cube.scramble(fresh, depth, rng)
-        fy = training_targets(target, cube, fp, fr).astype(np.float32)
+        fy = training_targets(target, cube, fp, fr, net if IMPROVED else None).astype(np.float32)
         if n in pools:
             P0, R0, Y0 = pools[n]
             fp, fr, fy = np.concatenate([P0, fp])[-B * 16:], np.concatenate([R0, fr])[-B * 16:], np.concatenate([Y0, fy])[-B * 16:]
@@ -330,9 +353,11 @@ def main():
         if state["steps"] % 250 == 0:
             cur = SIZES[state["size_index"]]; ccube = cubes[cur]; ck = state["kmax"][str(cur)]
             rate = greedy_rate(net, ccube, ck, rng)
+            rp, rr = ccube.scramble(100, np.full(100, 100), rng)     # fully random cubes of the current size
+            rand_est = float(estimate(net, ccube, rp, rr).mean())
             mins = (time.time() - t_log) / 60
             state["history"].append({"time": time.strftime("%m-%d %H:%M", time.gmtime()), "size": cur, "k": ck,
-                                     "loss": float(np.mean(losses[-250:])), "greedy": rate,
+                                     "loss": float(np.mean(losses[-250:])), "greedy": rate, "rand_est": rand_est,
                                      "rate": (state["steps"] - steps_at_log) / max(mins, 1e-9)})
             state["history"] = state["history"][-300:]
             steps_at_log, t_log = state["steps"], time.time()
@@ -342,10 +367,18 @@ def main():
             # move on when walking straight to solved works 85% of the time, or after 5,000 steps
             # at this depth anyway (deep cubes need search, not a straight walk; training covers
             # every depth up to K + 2, so nothing is skipped)
-            if ck < DEPTH_CAP[cur] and (rate >= 0.85 or state["k_steps"][str(cur)] >= 5000):
+            ks = state["k_steps"][str(cur)]
+            if IMPROVED:
+                # after 5,000 steps only if the network still tells depth K from K-2 (checked every 1,000
+                # steps); otherwise keep practising this depth, up to 15,000 steps
+                go = rate >= 0.85 or ks >= MAX_K_STEPS or (ks >= 5000 and ks % 1000 == 0
+                                                             and depth_gap(net, ccube, ck, rng) >= MIN_DEPTH_GAP)
+            else:
+                go = rate >= 0.85 or ks >= 5000
+            if ck < DEPTH_CAP[cur] and go:
                 state["kmax"][str(cur)] = ck + 1
                 state["k_steps"][str(cur)] = 0
-            elif (ck >= DEPTH_CAP[cur] and state["size_index"] < len(SIZES) - 1 and state["steps"] % 5000 == 0
+            elif (ck >= DEPTH_CAP[cur] and state["size_index"] < len(SIZES) - 1 and state["steps"] % SCREEN_EVERY == 0
                   and state["cap_seconds"][str(cur)] >= MIN_HOURS_AT_CAP * 3600 and t_end - time.time() > 10 * 60):
                 # quick screen first (5 cubes, up to 8 min): a 15-min test that can only fit ~7 cubes wasted a
                 # quarter of training and could never reach the 10 cubes needed. Only a perfect screen,

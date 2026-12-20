@@ -21,9 +21,9 @@ jobs:
       fail-fast: false
       matrix:                  # variants trained side by side on separate free machines
         include:
-          - {variant: main,  d_model: 96,  layers: 3, reuse: 4}
-          - {variant: big,   d_model: 160, layers: 4, reuse: 4}
-          - {variant: reuse8, d_model: 96, layers: 3, reuse: 8}
+          - {variant: main,  d_model: 96,  layers: 3, reuse: 4, improved: "1"}   # IMPROVEMENTS.md changes from 20 Dec
+          - {variant: big,   d_model: 160, layers: 4, reuse: 4, improved: "1"}
+          - {variant: reuse8, d_model: 96, layers: 3, reuse: 8}                  # unchanged: comparison for main
           - {variant: mlp,   d_model: 96,  layers: 3, reuse: 4, arch: mlp}   # trial: plain network, ~4x more steps/min
     concurrency:
       group: ${{ matrix.variant == 'main' && 'train' || format('train-{0}', matrix.variant) }}
@@ -47,6 +47,7 @@ jobs:
           LAYERS: ${{ matrix.layers }}
           REUSE: ${{ matrix.reuse }}
           ARCH: ${{ matrix.arch || 'transformer' }}
+          IMPROVED: ${{ matrix.improved || '0' }}
         run: |
           git config user.name "cube-learner bot"
           git config user.email "actions@users.noreply.github.com"
