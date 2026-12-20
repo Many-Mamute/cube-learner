@@ -1,7 +1,7 @@
 {
  "format_version": 1,
  "arch": "mlp",
- "d_model": 1000,
+ "d_model": 512,
  "layers": 2,
  "heads": 0,
  "features": "per piece: current position/k (3), home position/k (3), rotation matrix (9, row-major), type one-hot corner/edge/centre (3); see FORMAT.md",
