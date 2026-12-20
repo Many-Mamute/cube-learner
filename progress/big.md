@@ -1,6 +1,6 @@
 # Cube learner progress: variant `big`
 
-Updated 2026-12-20 20:33 UTC · run 10 · 217,750 training steps · 36.5 h of training
+Updated 2026-12-20 20:43 UTC · run 10 · 218,247 training steps · 36.7 h of training
 
 **Now learning: 3x3**
 
@@ -31,6 +31,7 @@ Updated 2026-12-20 20:33 UTC · run 10 · 217,750 training steps · 36.5 h of tr
 
 | When (UTC) | Size | Depth K | Loss | Steps/min |
 |---|---|---|---|---|
+| 12-20 20:39 | 3x3 | 25 | 0.113 | 41 |
 | 12-20 20:33 | 3x3 | 25 | 0.111 | 41 |
 | 12-20 20:27 | 3x3 | 25 | 0.100 | 41 |
 | 12-20 20:21 | 3x3 | 25 | 0.111 | 41 |
@@ -45,6 +46,5 @@ Updated 2026-12-20 20:33 UTC · run 10 · 217,750 training steps · 36.5 h of tr
 | 12-20 19:26 | 3x3 | 25 | 0.115 | 41 |
 | 12-20 19:20 | 3x3 | 25 | 0.114 | 40 |
 | 12-20 19:14 | 3x3 | 25 | 0.113 | 41 |
-| 12-20 19:08 | 3x3 | 25 | 0.135 | 40 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
