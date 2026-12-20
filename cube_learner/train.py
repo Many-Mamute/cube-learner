@@ -334,8 +334,13 @@ def main():
             state["train_seconds"] += time.time() - last_save; last_save = time.time()
             save(state, net, target, opt)
 
-    # end of run: one test on random cubes of the current size, then save
+    # end of run: a short check that the smaller sizes are not forgotten (a few minutes at most each),
+    # then one test on random cubes of the current size (kept last: PROGRESS.md shows the last test), then save
     cur = SIZES[state["size_index"]]
+    for s in SIZES[:state["size_index"]]:
+        e = evaluate(net, cubes[s], rng, 30 if s == 2 else 10, max_minutes=3)
+        e["time"] = time.strftime("%m-%d %H:%M", time.gmtime()); state["evals"].append(e)
+        print(f"forgetting check {s}x{s}: solved {e['solved']}/{e['count']}", flush=True)
     e = evaluate(net, cubes[cur], rng, 10 if cur > 2 else 30)
     e["time"] = time.strftime("%m-%d %H:%M", time.gmtime()); state["evals"].append(e)
     state["evals"] = state["evals"][-100:]
