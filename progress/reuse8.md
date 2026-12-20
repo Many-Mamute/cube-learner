@@ -1,6 +1,6 @@
 # Cube learner progress: variant `reuse8`
 
-Updated 2026-12-20 14:30 UTC · run 9 · 529,500 training steps · 30.4 h of training
+Updated 2026-12-20 14:40 UTC · run 9 · 530,114 training steps · 30.6 h of training
 
 **Now learning: 3x3**
 
@@ -15,6 +15,7 @@ Updated 2026-12-20 14:30 UTC · run 9 · 529,500 training steps · 30.4 h of tra
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-20 14:39 | 3x3 | 0/3 | - | - | 30,214 |
 | 12-20 13:58 | 3x3 | 0/3 | - | - | 30,214 |
 | 12-20 13:16 | 3x3 | 0/3 | - | - | 30,214 |
 | 12-20 12:12 | 3x3 | 0/7 | - | - | 30,214 |
@@ -31,6 +32,8 @@ Updated 2026-12-20 14:30 UTC · run 9 · 529,500 training steps · 30.4 h of tra
 
 | When (UTC) | Size | Depth K | Loss | Steps/min |
 |---|---|---|---|---|
+| 12-20 14:33 | 3x3 | 30 | 0.136 | 143 |
+| 12-20 14:32 | 3x3 | 30 | 0.126 | 137 |
 | 12-20 14:30 | 3x3 | 30 | 0.132 | 141 |
 | 12-20 14:28 | 3x3 | 30 | 0.122 | 143 |
 | 12-20 14:26 | 3x3 | 30 | 0.133 | 142 |
@@ -44,7 +47,5 @@ Updated 2026-12-20 14:30 UTC · run 9 · 529,500 training steps · 30.4 h of tra
 | 12-20 14:12 | 3x3 | 30 | 0.123 | 144 |
 | 12-20 14:10 | 3x3 | 30 | 0.114 | 131 |
 | 12-20 14:09 | 3x3 | 30 | 0.116 | 145 |
-| 12-20 14:07 | 3x3 | 30 | 0.105 | 144 |
-| 12-20 14:05 | 3x3 | 30 | 0.119 | 143 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
