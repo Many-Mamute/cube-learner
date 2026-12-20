@@ -32,8 +32,8 @@ import argparse, json, os, time, math, subprocess
 import numpy as np
 import torch
 from .engine import Cube
-from .model import ValueNet
-from .search import solve, estimate, optimal_length_2x2
+from .model import ValueNet, make_net
+from .search import solve, beam_solve, estimate, optimal_length_2x2
 
 SIZES = [2, 3, 4, 5]
 DEPTH_CAP = {2: 14, 3: 30, 4: 50, 5: 70}
@@ -41,6 +41,8 @@ BATCH = {2: 512, 3: 256, 4: 128, 5: 64}
 MIN_HOURS_AT_CAP = 3.0   # hours at a size's depth cap before it may move up
 REUSE = int(os.environ.get("REUSE", 4))
 EVAL_NODES = {2: 20_000, 3: 30_000, 4: 20_000, 5: 15_000}
+BEAM_WIDTH = {3: 1000, 4: 500, 5: 300}     # beam search for 3x3 and up
+BEAM_DEPTH = {3: 80, 4: 150, 5: 220}
 VARIANT = os.environ.get("VARIANT", "main")
 CKPT = f"checkpoint/{VARIANT}"
 
@@ -61,7 +63,7 @@ def load_state():
             "cap_seconds": {str(n): 0.0 for n in SIZES}}
 
 def model_config(net):
-    return {"format_version": 1, "d_model": net.d, "layers": net.layers, "heads": net.heads,
+    return {"format_version": 1, "arch": "mlp" if net.heads == 0 else "transformer", "d_model": net.d, "layers": net.layers, "heads": net.heads,
             "features": "per piece: current position/k (3), home position/k (3), rotation matrix (9, row-major), "
                         "type one-hot corner/edge/centre (3); see FORMAT.md",
             "output": "estimated quarter turns left (every single-layer quarter turn = 1)"}
@@ -162,7 +164,10 @@ def evaluate(net, cube, rng, count, max_minutes=15):
         pos, rot = cube.solved(1)
         for name in scramble.split():
             pos, rot = cube.apply(pos, rot, cube.move_index(name))
-        path, nodes = solve(net, cube, pos, rot, max_nodes=EVAL_NODES[cube.n])
+        if cube.n == 2:                                 # A* on the 2x2: near-optimal, compared with the exact length
+            path, nodes = solve(net, cube, pos, rot, max_nodes=EVAL_NODES[cube.n])
+        else:                                           # beam search on bigger cubes (see search.beam_solve)
+            path, nodes = beam_solve(net, cube, pos, rot, width=BEAM_WIDTH[cube.n], max_depth=BEAM_DEPTH[cube.n])
         res["nodes"].append(nodes)
         if path is not None:
             res["solved"] += 1; res["lengths"].append(len(path))
@@ -240,9 +245,11 @@ def main():
         print(f"training for {(t_end - time.time()) / 60:.0f} minutes", flush=True)
     state = load_state(); state["runs"] += 1
     state.setdefault("cap_seconds", {str(n): 0.0 for n in SIZES})
-    state["settings"] = f"width {os.environ.get('D_MODEL', 96)}, layers {os.environ.get('LAYERS', 3)}, reuse {REUSE}"
+    state["settings"] = (f"plain network, width {os.environ.get('MLP_WIDTH', 1000)}, blocks {os.environ.get('MLP_BLOCKS', 2)}, reuse {REUSE}"
+                         if os.environ.get("ARCH") == "mlp" else
+                         f"width {os.environ.get('D_MODEL', 96)}, layers {os.environ.get('LAYERS', 3)}, reuse {REUSE}")
     pools = {}                                                     # size -> (pos, rot, answers)
-    net, target = ValueNet(), ValueNet()
+    net, target = make_net(), make_net()
     opt = torch.optim.Adam(net.parameters(), lr=3e-4)
     if os.path.exists(f"{CKPT}/model.pt"):
         ck = torch.load(f"{CKPT}/model.pt")
@@ -323,12 +330,12 @@ def main():
                 state["kmax"][str(cur)] = ck + 1
                 state["k_steps"][str(cur)] = 0
             elif (ck >= DEPTH_CAP[cur] and state["size_index"] < len(SIZES) - 1 and state["steps"] % 5000 == 0
-                  and state["cap_seconds"][str(cur)] >= MIN_HOURS_AT_CAP * 3600):
-                # quick screen first (5 cubes, 5 min): a 15-min test that can only fit ~7 cubes wasted a
+                  and state["cap_seconds"][str(cur)] >= MIN_HOURS_AT_CAP * 3600 and t_end - time.time() > 10 * 60):
+                # quick screen first (5 cubes, up to 8 min): a 15-min test that can only fit ~7 cubes wasted a
                 # quarter of training and could never reach the 10 cubes needed. Only a perfect screen,
                 # with 45+ min left in the run, earns the full 20-cube test (up to 40 min).
-                e = evaluate(net, ccube, rng, 5, max_minutes=5)
-                if e["count"] == 5 and e["solved"] == 5 and t_end - time.time() > 45 * 60:
+                e = evaluate(net, ccube, rng, 5, max_minutes=8)
+                if e["count"] == 5 and e["solved"] == 5 and t_end - time.time() > 50 * 60:
                     e = evaluate(net, ccube, rng, 20, max_minutes=40)
                 e["time"] = time.strftime("%m-%d %H:%M", time.gmtime()); state["evals"].append(e)
                 if e["count"] >= 10 and e["solved"] >= 0.95 * e["count"]:

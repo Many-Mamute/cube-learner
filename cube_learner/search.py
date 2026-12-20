@@ -61,6 +61,35 @@ def solve(net, cube, pos, rot, max_nodes=200_000, batch=256, weight=0.6):
                 heapq.heappush(heap, (weight * info[k][2] + h[j], next(tie), k))
     return None, expanded
 
+def beam_solve(net, cube, pos, rot, width=1000, max_depth=80):
+    """Beam search: keep only the `width` cubes the network thinks are closest to solved,
+    make every move from all of them, score the new cubes in one call, repeat. Tested on
+    main's 3x3 network (20 Dec): 4/4 benchmark cubes solved in ~1-2 min each, where A*
+    with 30,000 positions solved 0 - A* spends its budget re-exploring near the start.
+    Returns (moves, cubes scored) or (None, cubes scored)."""
+    if cube.is_solved(pos, rot)[0]:
+        return [], 0
+    paths, seen, scored = [[]], set(cube.key(pos, rot)), 0
+    for _ in range(max_depth):
+        P, R = cube.neighbours(pos, rot)
+        solved = cube.is_solved(P, R)
+        if solved.any():
+            i = int(np.flatnonzero(solved)[0])
+            return paths[i // cube.M] + [i % cube.M], scored
+        keys, fresh = cube.key(P, R), {}
+        for i, k in enumerate(keys):
+            if k not in seen and k not in fresh:
+                fresh[k] = i
+        if not fresh:
+            return None, scored
+        idx = np.fromiter(fresh.values(), dtype=np.int64)
+        h = estimate(net, cube, P[idx], R[idx]); scored += len(idx)
+        keep = idx[np.argsort(h, kind="stable")[:width]]
+        seen.update(keys[i] for i in keep)
+        paths = [paths[i // cube.M] + [i % cube.M] for i in keep]
+        pos, rot = P[keep], R[keep]
+    return None, scored
+
 def optimal_length_2x2(cube, pos, rot, limit=14):
     """Exact answer for a 2x2 by bidirectional BFS (the V1 idea), used as the score."""
     a = {cube.key(pos, rot)[0]: 0}

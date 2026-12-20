@@ -30,3 +30,29 @@ class ValueNet(nn.Module):
         pooled = torch.cat([h.mean(1), h.amax(1)], 1)
         pooled = pooled + self.size(torch.full((len(x), 1), n / 5.0))
         return nn.functional.softplus(self.head(pooled)).squeeze(1)
+
+
+class MLPNet(nn.Module):
+    """Plain network (DeepCubeA style), about 3x faster per cube on CPU than the transformer.
+    Each size has its own input layer (pieces * 18 numbers, flattened in a fixed piece order);
+    the hidden layers are shared by all sizes, so some skill carries over between sizes."""
+    def __init__(self, width=1000, blocks=2):
+        import os
+        width = int(os.environ.get("MLP_WIDTH", width)); blocks = int(os.environ.get("MLP_BLOCKS", blocks))
+        super().__init__()
+        self.d, self.layers, self.heads = width, blocks, 0
+        self.inp = nn.ModuleDict({str(n): nn.Linear((n ** 3 - max(n - 2, 0) ** 3) * 18, width) for n in (2, 3, 4, 5)})
+        self.blocks = nn.ModuleList(nn.Sequential(nn.Linear(width, width), nn.ReLU(), nn.Linear(width, width))
+                                    for _ in range(blocks))
+        self.out = nn.Linear(width, 1)
+
+    def forward(self, x, n):
+        h = torch.relu(self.inp[str(n)](x.flatten(1)))
+        for b in self.blocks:
+            h = torch.relu(h + b(h))                        # residual block
+        return nn.functional.softplus(self.out(h)).squeeze(1)
+
+
+def make_net():
+    import os
+    return MLPNet() if os.environ.get("ARCH") == "mlp" else ValueNet()
