@@ -324,7 +324,12 @@ def main():
                 state["k_steps"][str(cur)] = 0
             elif (ck >= DEPTH_CAP[cur] and state["size_index"] < len(SIZES) - 1 and state["steps"] % 5000 == 0
                   and state["cap_seconds"][str(cur)] >= MIN_HOURS_AT_CAP * 3600):
-                e = evaluate(net, ccube, rng, 20)
+                # quick screen first (5 cubes, 5 min): a 15-min test that can only fit ~7 cubes wasted a
+                # quarter of training and could never reach the 10 cubes needed. Only a perfect screen,
+                # with 45+ min left in the run, earns the full 20-cube test (up to 40 min).
+                e = evaluate(net, ccube, rng, 5, max_minutes=5)
+                if e["count"] == 5 and e["solved"] == 5 and t_end - time.time() > 45 * 60:
+                    e = evaluate(net, ccube, rng, 20, max_minutes=40)
                 e["time"] = time.strftime("%m-%d %H:%M", time.gmtime()); state["evals"].append(e)
                 if e["count"] >= 10 and e["solved"] >= 0.95 * e["count"]:
                     state["size_index"] += 1
