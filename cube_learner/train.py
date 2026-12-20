@@ -68,7 +68,9 @@ def model_config(net):
                         "type one-hot corner/edge/centre (3); see FORMAT.md",
             "output": "estimated quarter turns left (every single-layer quarter turn = 1)"}
 
-def save(state, net, target, opt):
+_last_model_push = 0.0
+
+def save(state, net, target, opt, final=False):
     os.makedirs(CKPT, exist_ok=True)
     # portable copies: plain numbers + a description, readable without this code (see FORMAT.md)
     np.savez(f"{CKPT}/weights.npz", **{k: v.detach().numpy() for k, v in net.state_dict().items()})
@@ -80,7 +82,12 @@ def save(state, net, target, opt):
         json.dump(state, f)
     write_progress(state)
     if os.environ.get("PUSH_PROGRESS"):
-        push_models()
+        # big networks (the plain-network trial: ~90 MB of files) push their model files once an
+        # hour and at the end of the run, not every 10 min, so GitHub isn't flooded with old copies
+        global _last_model_push
+        big = sum(p.numel() for p in net.parameters()) > 2_000_000
+        if final or not big or time.time() - _last_model_push > 3600:
+            push_models(); _last_model_push = time.time()
         # share progress and the small state file during the run
         for cmd in (["git", "add", "PROGRESS.md", "progress", "benchmarks", f"{CKPT}/state.json", f"{CKPT}/model_config.json"], ["git", "commit", "-qm", "Progress update"],
                     ["git", "pull", "-q", "--rebase", "--autostash", "-X", "theirs"], ["git", "push", "-q"]):
@@ -245,7 +252,7 @@ def main():
         print(f"training for {(t_end - time.time()) / 60:.0f} minutes", flush=True)
     state = load_state(); state["runs"] += 1
     state.setdefault("cap_seconds", {str(n): 0.0 for n in SIZES})
-    state["settings"] = (f"plain network, width {os.environ.get('MLP_WIDTH', 1000)}, blocks {os.environ.get('MLP_BLOCKS', 2)}, reuse {REUSE}"
+    state["settings"] = (f"plain network, width {os.environ.get('MLP_WIDTH', 512)}, blocks {os.environ.get('MLP_BLOCKS', 2)}, reuse {REUSE}"
                          if os.environ.get("ARCH") == "mlp" else
                          f"width {os.environ.get('D_MODEL', 96)}, layers {os.environ.get('LAYERS', 3)}, reuse {REUSE}")
     pools = {}                                                     # size -> (pos, rot, answers)
@@ -263,6 +270,15 @@ def main():
             opt.load_state_dict(ck["opt"])
         else:
             print(f"network changed: kept {len(keep)}/{len(own)} weight tensors", flush=True)
+            if os.environ.get("ARCH") == "mlp" and len(keep) < len(own):
+                # a resized trial network starts over completely, so its progress stays comparable
+                print("trial network resized: starting its curriculum from the beginning", flush=True)
+                settings = state["settings"]
+                state.clear()
+                state.update({"size_index": 0, "kmax": {str(n): 1 for n in SIZES}, "steps": 0, "target_updates": 0,
+                              "train_seconds": 0.0, "runs": 1, "history": [], "evals": [], "settings": settings,
+                              "cap_seconds": {str(n): 0.0 for n in SIZES}})
+                target.load_state_dict(net.state_dict())
     else:
         target.load_state_dict(net.state_dict())
     target.eval()
@@ -359,7 +375,7 @@ def main():
     e["time"] = time.strftime("%m-%d %H:%M", time.gmtime()); state["evals"].append(e)
     state["evals"] = state["evals"][-100:]
     state["train_seconds"] += time.time() - last_save
-    save(state, net, target, opt)
+    save(state, net, target, opt, final=True)
     print("saved", flush=True)
 
 if __name__ == "__main__":

@@ -33,10 +33,10 @@ class ValueNet(nn.Module):
 
 
 class MLPNet(nn.Module):
-    """Plain network (DeepCubeA style), about 3x faster per cube on CPU than the transformer.
+    """Plain network (DeepCubeA style): width 512 trains ~10x more steps/min than the transformer on CPU.
     Each size has its own input layer (pieces * 18 numbers, flattened in a fixed piece order);
     the hidden layers are shared by all sizes, so some skill carries over between sizes."""
-    def __init__(self, width=1000, blocks=2):
+    def __init__(self, width=512, blocks=2):
         import os
         width = int(os.environ.get("MLP_WIDTH", width)); blocks = int(os.environ.get("MLP_BLOCKS", blocks))
         super().__init__()
