@@ -229,7 +229,7 @@ def main():
         # A run that started late (e.g. queued behind another) trains only until the next of those.
         now = time.gmtime()
         mins_now = now.tm_hour * 60 + now.tm_min
-        ends = [h * 60 + 30 - 12 for h in (0, 6, 12, 18, 24)]          # 12 min left for the final test and save
+        ends = [h * 60 + 30 - 25 for h in (0, 6, 12, 18, 24)]          # 25 min left for the end-of-run tests (up to 21 min) and save
         nxt = min(e for e in ends if e > mins_now + 20)
         t_end = min(t_end, time.time() + (nxt - mins_now) * 60)
         if t_end - time.time() < 20 * 60:
