@@ -1,5 +1,6 @@
 {
  "format_version": 1,
+ "arch": "transformer",
  "d_model": 96,
  "layers": 3,
  "heads": 4,
