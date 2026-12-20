@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  actions: write            # lets a finished run start the next one
 
 jobs:
   train:
@@ -47,7 +48,7 @@ jobs:
         run: |
           git config user.name "cube-learner bot"
           git config user.email "actions@users.noreply.github.com"
-          python -m cube_learner.train --minutes 300 --save-every 10 | tee train.log
+          python -m cube_learner.train --minutes 320 --save-every 10 | tee train.log
       - name: Save progress
         if: always()
         run: |
@@ -55,4 +56,17 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           for p in progress benchmarks PROGRESS.md checkpoint/*/state.json checkpoint/*/model_config.json; do git add "$p" 2>/dev/null || true; done
           git commit -m "Training progress $(date -u '+%Y-%m-%d %H:%M')" || exit 0
-          for i in 1 2 3 4 5; do git pull --rebase -X theirs && git push && break; sleep $((RANDOM % 20 + 5)); done
+          for i in 1 2 3 4 5; do git pull --rebase --autostash -X theirs && git push && break; sleep $((RANDOM % 20 + 5)); done
+
+  next:
+    # GitHub's timed starts can be hours late or skipped, so each run starts the next one itself.
+    # (The timer above stays as a backup.) Runs end before 00:30, 06:30, 12:30, 18:30 UTC.
+    needs: train
+    if: needs.train.result == 'success'   # a failing run doesn't loop; the timer restarts things later
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run train.yml --repo ${{ github.repository }} --ref main
+

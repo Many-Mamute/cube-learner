@@ -1,3 +1,6 @@
 __pycache__/
 train.log
 *.tmp
+checkpoint/*/model.pt
+checkpoint/*/weights.npz
+checkpoint/model.pt

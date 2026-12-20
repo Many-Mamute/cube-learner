@@ -38,7 +38,7 @@ from .search import solve, estimate, optimal_length_2x2
 SIZES = [2, 3, 4, 5]
 DEPTH_CAP = {2: 14, 3: 30, 4: 50, 5: 70}
 BATCH = {2: 512, 3: 256, 4: 128, 5: 64}
-MIN_HOURS_AT_CAP = 3.0
+MIN_HOURS_AT_CAP = 3.0   # hours at a size's depth cap before it may move up
 REUSE = int(os.environ.get("REUSE", 4))
 EVAL_NODES = {2: 20_000, 3: 30_000, 4: 20_000, 5: 15_000}
 VARIANT = os.environ.get("VARIANT", "main")
@@ -81,7 +81,7 @@ def save(state, net, target, opt):
         push_models()
         # share progress and the small state file during the run
         for cmd in (["git", "add", "PROGRESS.md", "progress", "benchmarks", f"{CKPT}/state.json", f"{CKPT}/model_config.json"], ["git", "commit", "-qm", "Progress update"],
-                    ["git", "pull", "-q", "--rebase", "-X", "theirs"], ["git", "push", "-q"]):
+                    ["git", "pull", "-q", "--rebase", "--autostash", "-X", "theirs"], ["git", "push", "-q"]):
             subprocess.run(cmd, capture_output=True)
 
 MODEL_FILES = ["model.pt", "weights.npz", "model_config.json", "state.json"]
@@ -233,7 +233,9 @@ def main():
         nxt = min(e for e in ends if e > mins_now + 20)
         t_end = min(t_end, time.time() + (nxt - mins_now) * 60)
         if t_end - time.time() < 20 * 60:
-            print("too close to the next finish time; skipping this run", flush=True)
+            # too close to a finish time: wait it out so the next run starts after it
+            print("too close to the next finish time; waiting for it to pass", flush=True)
+            time.sleep(max(0, t_end - time.time()) + 15 * 60)
             return
         print(f"training for {(t_end - time.time()) / 60:.0f} minutes", flush=True)
     state = load_state(); state["runs"] += 1
