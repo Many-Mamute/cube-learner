@@ -5,6 +5,6 @@ Updated 2026-12-20 13:43 UTC. Several variants train side by side; tap a name fo
 | Variant | Settings | Learning | Depth reached | Steps | Hours | Latest test |
 |---|---|---|---|---|---|---|
 | [big](progress/big.md) | width 160, layers 4, reuse 4 | 3x3 | 2x2: 14/14 · 3x3: 20/30 | 192,922 | 29.5 | 3x3 0/3 solved |
-| [main](progress/main.md) | width 96, layers 3, reuse 4 | 3x3 | 2x2: 14/14 · 3x3: 30/30 | 498,500 | 29.8 | 3x3 0/3 solved |
-| [mlp](progress/mlp.md) | plain network, width 1000, blocks 2, reuse 4 | 2x2 | 2x2: 9/14 | 10,434 | 0.7 | - |
+| [main](progress/main.md) | width 96, layers 3, reuse 4 | 3x3 | 2x2: 14/14 · 3x3: 30/30 | 497,442 | 29.6 | 3x3 0/3 solved |
+| [mlp](progress/mlp.md) | plain network, width 1000, blocks 2, reuse 4 | 2x2 | 2x2: 10/14 | 15,490 | 1.0 | - |
 | [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 3x3 | 2x2: 14/14 · 3x3: 30/30 | 521,500 | 29.4 | 3x3 0/3 solved |
