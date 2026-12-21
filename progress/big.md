@@ -1,6 +1,6 @@
 # Cube learner progress: variant `big`
 
-Updated 2026-12-21 17:14 UTC · run 14 · 252,682 training steps · 57.2 h of training
+Updated 2026-12-21 17:37 UTC · run 14 · 252,736 training steps · 57.5 h of training
 
 **Now learning: 3x3**
 
@@ -15,6 +15,8 @@ Updated 2026-12-21 17:14 UTC · run 14 · 252,682 training steps · 57.2 h of tr
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-21 17:37 | 3x3 | 4/4 | 31.0 | - | 424,755 |
+| 12-21 17:18 | 2x2 | 100/100 | 10.8 | 10.8 | 1,892 |
 | 12-21 11:55 | 3x3 | 4/4 | 31.2 | - | 428,287 |
 | 12-21 11:35 | 2x2 | 100/100 | 10.8 | 10.8 | 1,892 |
 | 12-21 06:13 | 3x3 | 4/4 | 32.8 | - | 452,561 |
@@ -25,8 +27,6 @@ Updated 2026-12-21 17:14 UTC · run 14 · 252,682 training steps · 57.2 h of tr
 | 12-20 23:18 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-20 17:54 | 3x3 | 0/5 | - | - | 30,214 |
 | 12-20 17:38 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
-| 12-20 12:16 | 3x3 | 0/3 | - | - | 30,214 |
-| 12-20 12:00 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
 
 ## Training log (latest first)
 
