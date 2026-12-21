@@ -1,10 +1,10 @@
 # Cube learner progress
 
-Updated 2026-12-21 09:49 UTC. Several variants train side by side; tap a name for its details.
+Updated 2026-12-21 09:50 UTC. Several variants train side by side; tap a name for its details.
 
 | Variant | Settings | Learning | Depth reached | Steps | Hours | Latest test |
 |---|---|---|---|---|---|---|
-| [big](progress/big.md) | width 160, layers 4, reuse 4, improved targets/curriculum | 3x3 | 2x2: 14/14 · 3x3: 28/30 | 240,054 | 49.4 | 3x3 4/4 solved |
-| [main](progress/main.md) | width 96, layers 3, reuse 4, improved targets/curriculum | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 19/50 | 590,703 | 49.8 | 4x4 0/2 solved |
+| [big](progress/big.md) | width 160, layers 4, reuse 4, improved targets/curriculum | 3x3 | 2x2: 14/14 · 3x3: 28/30 | 240,655 | 49.8 | 3x3 4/4 solved |
+| [main](progress/main.md) | width 96, layers 3, reuse 4, improved targets/curriculum | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 19/50 | 590,179 | 49.7 | 4x4 0/2 solved |
 | [mlp](progress/mlp.md) | plain network, width 512, blocks 2, reuse 4 | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 1,121,921 | 19.5 | 4x4 0/10 solved |
 | [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 29/50 | 676,250 | 49.4 | 4x4 0/1 solved |
