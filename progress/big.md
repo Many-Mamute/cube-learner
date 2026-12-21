@@ -1,6 +1,6 @@
 # Cube learner progress: variant `big`
 
-Updated 2026-12-21 11:24 UTC · run 13 · 243,363 training steps · 51.3 h of training
+Updated 2026-12-21 11:55 UTC · run 13 · 243,629 training steps · 51.8 h of training
 
 **Now learning: 3x3**
 
@@ -15,6 +15,8 @@ Updated 2026-12-21 11:24 UTC · run 13 · 243,363 training steps · 51.3 h of tr
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-21 11:55 | 3x3 | 4/4 | 31.2 | - | 428,287 |
+| 12-21 11:35 | 2x2 | 100/100 | 10.8 | 10.8 | 1,892 |
 | 12-21 06:13 | 3x3 | 4/4 | 32.8 | - | 452,561 |
 | 12-21 05:53 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-21 00:30 | 3x3 | 4/4 | 30.8 | - | 421,304 |
@@ -25,13 +27,12 @@ Updated 2026-12-21 11:24 UTC · run 13 · 243,363 training steps · 51.3 h of tr
 | 12-20 17:38 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-20 12:16 | 3x3 | 0/3 | - | - | 30,214 |
 | 12-20 12:00 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
-| 12-20 06:37 | 3x3 | 0/4 | - | - | 30,214 |
-| 12-20 00:37 | 3x3 | 0/4 | - | - | 30,214 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-21 11:30 | 3x3 | 28 | 0.256 | 29 | 13.4 |
 | 12-21 11:21 | 3x3 | 28 | 0.233 | 29 | 13.3 |
 | 12-21 11:13 | 3x3 | 28 | 0.235 | 29 | 13.2 |
 | 12-21 11:04 | 3x3 | 28 | 0.209 | 29 | 13.4 |
@@ -46,6 +47,5 @@ Updated 2026-12-21 11:24 UTC · run 13 · 243,363 training steps · 51.3 h of tr
 | 12-21 09:46 | 3x3 | 28 | 0.214 | 29 | 13.2 |
 | 12-21 09:37 | 3x3 | 28 | 0.241 | 29 | 12.9 |
 | 12-21 09:28 | 3x3 | 28 | 0.235 | 29 | 13.2 |
-| 12-21 09:20 | 3x3 | 28 | 0.236 | 29 | 13.0 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
