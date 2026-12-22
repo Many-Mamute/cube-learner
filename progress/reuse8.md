@@ -1,6 +1,6 @@
 # Cube learner progress: variant `reuse8`
 
-Updated 2026-12-22 23:10 UTC · run 18 · 839,000 training steps · 80.4 h of training
+Updated 2026-12-22 23:34 UTC · run 18 · 840,000 training steps · 80.8 h of training
 
 **Now learning: 3x3**
 
@@ -23,6 +23,8 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-22 23:34 | 3x3 | 9/9 | 33.8 | - | 470,589 |
+| 12-22 23:17 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
 | 12-22 20:43 | 3x3 | 100/100 | 31.1 | - | 427,183 |
 | 12-22 17:55 | 4x4 | 0/1 | - | - | 1,649,688 |
 | 12-22 17:38 | 3x3 | 2/2 | 32.5 | - | 450,658 |
@@ -33,13 +35,15 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-21 23:44 | 4x4 | 0/2 | - | - | 1,618,118 |
 | 12-21 23:21 | 3x3 | 3/3 | 38.0 | - | 534,488 |
 | 12-21 23:17 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
-| 12-21 17:54 | 4x4 | 0/2 | - | - | 1,629,586 |
-| 12-21 17:28 | 3x3 | 2/2 | 29.0 | - | 396,429 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-22 23:16 | 3x3 | 30 | 0.138 | 178 | 11.9 |
+| 12-22 23:15 | 3x3 | 30 | 0.131 | 170 | 12.0 |
+| 12-22 23:13 | 3x3 | 30 | 0.132 | 166 | 11.8 |
+| 12-22 23:12 | 3x3 | 30 | 0.128 | 156 | 12.0 |
 | 12-22 23:10 | 3x3 | 30 | 0.128 | 170 | 11.9 |
 | 12-22 23:09 | 3x3 | 30 | 0.123 | 175 | 11.9 |
 | 12-22 23:07 | 3x3 | 30 | 0.142 | 175 | 12.0 |
@@ -51,9 +55,5 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-22 22:59 | 3x3 | 30 | 0.124 | 176 | 11.9 |
 | 12-22 22:57 | 3x3 | 30 | 0.117 | 178 | 12.1 |
 | 12-22 22:56 | 3x3 | 30 | 0.146 | 178 | 12.0 |
-| 12-22 22:55 | 3x3 | 30 | 0.140 | 171 | 12.2 |
-| 12-22 22:53 | 3x3 | 30 | 0.136 | 171 | 12.0 |
-| 12-22 22:52 | 3x3 | 30 | 0.135 | 157 | 12.1 |
-| 12-22 22:50 | 3x3 | 30 | 0.140 | 165 | 12.0 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
