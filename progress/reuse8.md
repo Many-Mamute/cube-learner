@@ -1,6 +1,6 @@
 # Cube learner progress: variant `reuse8`
 
-Updated 2026-12-22 21:25 UTC · run 18 · 821,500 training steps · 78.7 h of training
+Updated 2026-12-22 21:36 UTC · run 18 · 823,250 training steps · 78.8 h of training
 
 **Now learning: 3x3**
 
@@ -40,6 +40,13 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-22 21:36 | 3x3 | 30 | 0.130 | 163 | 11.9 |
+| 12-22 21:35 | 3x3 | 30 | 0.127 | 162 | 11.6 |
+| 12-22 21:33 | 3x3 | 30 | 0.124 | 164 | 12.0 |
+| 12-22 21:31 | 3x3 | 30 | 0.120 | 166 | 11.8 |
+| 12-22 21:30 | 3x3 | 30 | 0.131 | 166 | 11.7 |
+| 12-22 21:28 | 3x3 | 30 | 0.129 | 167 | 11.6 |
+| 12-22 21:27 | 3x3 | 30 | 0.132 | 158 | 11.6 |
 | 12-22 21:25 | 3x3 | 30 | 0.135 | 165 | 11.6 |
 | 12-22 21:24 | 3x3 | 30 | 0.134 | 162 | 11.9 |
 | 12-22 21:22 | 3x3 | 30 | 0.119 | 161 | 11.7 |
@@ -48,12 +55,5 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-22 21:18 | 3x3 | 30 | 0.131 | 172 | 11.7 |
 | 12-22 21:16 | 3x3 | 30 | 0.123 | 161 | 11.3 |
 | 12-22 21:15 | 3x3 | 30 | 0.130 | 170 | 11.6 |
-| 12-22 21:13 | 3x3 | 30 | 0.128 | 168 | 11.8 |
-| 12-22 21:12 | 3x3 | 30 | 0.121 | 172 | 11.9 |
-| 12-22 21:10 | 3x3 | 30 | 0.116 | 162 | 11.5 |
-| 12-22 21:09 | 3x3 | 30 | 0.122 | 163 | 11.6 |
-| 12-22 21:07 | 3x3 | 30 | 0.128 | 160 | 11.7 |
-| 12-22 21:06 | 3x3 | 30 | 0.129 | 153 | 11.5 |
-| 12-22 21:04 | 3x3 | 30 | 0.124 | 157 | 11.6 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
