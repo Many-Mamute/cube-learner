@@ -6,5 +6,5 @@ Updated 2026-12-22 13:53 UTC. Several variants train side by side; tap a name fo
 |---|---|---|---|---|---|---|
 | [big](progress/big.md) | width 160, layers 4, reuse 4, improved targets/curriculum | 3x3 | 2x2: 14/14 · 3x3: 30/30 | 284,750 | 76.9 | 3x3 4/4 solved |
 | [main](progress/main.md) | width 96, layers 3, reuse 4, improved targets/curriculum | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 35/50 | 680,224 | 77.5 | 4x4 0/2 solved |
-| [mlp](progress/mlp.md) | plain network, width 512, blocks 2, reuse 4 | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 1,905,000 | 46.9 | 4x4 0/5 solved |
-| [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 800,250 | 71.1 | 4x4 0/2 solved |
+| [mlp](progress/mlp.md) | plain network, width 512, blocks 2, reuse 4 | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 1,910,000 | 47.1 | 4x4 0/5 solved |
+| [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 798,750 | 70.8 | 4x4 0/2 solved |
