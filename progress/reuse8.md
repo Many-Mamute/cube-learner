@@ -1,6 +1,6 @@
 # Cube learner progress: variant `reuse8`
 
-Updated 2026-12-22 14:16 UTC · run 17 · 801,750 training steps · 71.5 h of training
+Updated 2026-12-22 14:28 UTC · run 17 · 802,500 training steps · 71.7 h of training
 
 **Now learning: 4x4**
 
@@ -8,7 +8,7 @@ Updated 2026-12-22 14:16 UTC · run 17 · 801,750 training steps · 71.5 h of tr
 |---|---|---|---|
 | 2x2 | ██████████ 14 | 14 | 3.0 h |
 | 3x3 | ██████████ 30 | 30 | 4.4 h |
-| 4x4 | ██████████ 50 | 50 | 1.3 h |
+| 4x4 | ██████████ 50 | 50 | 1.4 h |
 | 5x5 | ░░░░░░░░░░ 1 | 70 | 0.0 h |
 
 ## Tests on fully random cubes (A* search)
@@ -32,6 +32,9 @@ Updated 2026-12-22 14:16 UTC · run 17 · 801,750 training steps · 71.5 h of tr
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-22 14:28 | 4x4 | 50 | 0.126 | 66 | 16.6 |
+| 12-22 14:24 | 4x4 | 50 | 0.124 | 66 | 16.4 |
+| 12-22 14:20 | 4x4 | 50 | 0.132 | 63 | 16.4 |
 | 12-22 14:16 | 4x4 | 50 | 0.117 | 66 | 16.7 |
 | 12-22 14:12 | 4x4 | 50 | 0.144 | 66 | 16.7 |
 | 12-22 14:08 | 4x4 | 50 | 0.145 | 65 | 16.9 |
@@ -44,8 +47,5 @@ Updated 2026-12-22 14:16 UTC · run 17 · 801,750 training steps · 71.5 h of tr
 | 12-22 13:41 | 4x4 | 50 | 0.121 | 65 | 16.8 |
 | 12-22 13:38 | 4x4 | 50 | 0.146 | 67 | 16.8 |
 | 12-22 13:34 | 4x4 | 50 | 0.137 | 64 | 16.8 |
-| 12-22 13:30 | 4x4 | 50 | 0.136 | 66 | 16.9 |
-| 12-22 13:26 | 4x4 | 50 | 0.138 | 66 | 16.8 |
-| 12-22 13:22 | 4x4 | 50 | 0.118 | 65 | 17.1 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
