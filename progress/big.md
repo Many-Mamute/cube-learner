@@ -1,13 +1,13 @@
 # Cube learner progress: variant `big`
 
-Updated 2026-12-21 23:40 UTC · run 16 · 261,888 training steps · 63.6 h of training
+Updated 2026-12-22 00:09 UTC · run 16 · 262,038 training steps · 64.0 h of training
 
 **Now learning: 3x3**
 
 | Size | Scramble depth reached | Cap | Time at cap (needs 3 h) |
 |---|---|---|---|
 | 2x2 | ██████████ 14 | 14 | 3.1 h |
-| 3x3 | ██████████ 30 | 30 | 1.5 h |
+| 3x3 | ██████████ 30 | 30 | 1.6 h |
 | 4x4 | ░░░░░░░░░░ 1 | 50 | 0.0 h |
 | 5x5 | ░░░░░░░░░░ 1 | 70 | 0.0 h |
 
@@ -15,6 +15,8 @@ Updated 2026-12-21 23:40 UTC · run 16 · 261,888 training steps · 63.6 h of tr
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-22 00:09 | 3x3 | 4/4 | 29.8 | - | 404,657 |
+| 12-21 23:49 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
 | 12-21 18:26 | 3x3 | 5/5 | 31.8 | - | 437,804 |
 | 12-21 18:08 | 2x2 | 100/100 | 10.8 | 10.8 | 1,892 |
 | 12-21 17:37 | 3x3 | 4/4 | 31.0 | - | 424,755 |
@@ -25,13 +27,12 @@ Updated 2026-12-21 23:40 UTC · run 16 · 261,888 training steps · 63.6 h of tr
 | 12-21 05:53 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-21 00:30 | 3x3 | 4/4 | 30.8 | - | 421,304 |
 | 12-21 00:10 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
-| 12-20 23:40 | 3x3 | 4/4 | 32.2 | - | 443,338 |
-| 12-20 23:18 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-21 23:46 | 3x3 | 30 | 0.198 | 26 | 13.4 |
 | 12-21 23:37 | 3x3 | 30 | 0.263 | 26 | 13.2 |
 | 12-21 23:27 | 3x3 | 30 | 0.263 | 26 | 13.3 |
 | 12-21 23:17 | 3x3 | 30 | 0.247 | 26 | 13.0 |
@@ -46,6 +47,5 @@ Updated 2026-12-21 23:40 UTC · run 16 · 261,888 training steps · 63.6 h of tr
 | 12-21 21:49 | 3x3 | 30 | 0.251 | 26 | 13.2 |
 | 12-21 21:40 | 3x3 | 30 | 0.236 | 25 | 13.0 |
 | 12-21 21:30 | 3x3 | 29 | 0.226 | 26 | 13.4 |
-| 12-21 21:20 | 3x3 | 29 | 0.214 | 26 | 13.2 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
