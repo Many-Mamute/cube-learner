@@ -5,6 +5,6 @@ Updated 2026-12-22 22:24 UTC. Several variants train side by side; tap a name fo
 | Variant | Settings | Learning | Depth reached | Steps | Hours | Latest test |
 |---|---|---|---|---|---|---|
 | [big](progress/big.md) | width 160, layers 4, reuse 4, improved targets/curriculum | 3x3 | 2x2: 14/14 · 3x3: 30/30 | 290,000 | 85.2 | 3x3 3/3 solved |
-| [main](progress/main.md) | width 96, layers 3, reuse 4, improved targets/curriculum | 3x3 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 36/50 | 711,500 | 86.3 | 3x3 95/97 solved |
-| [mlp](progress/mlp.md) | plain network, width 512, blocks 2, reuse 4 | 3x3 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 2,167,281 | 55.3 | 3x3 99/100 solved |
+| [main](progress/main.md) | width 96, layers 3, reuse 4, improved targets/curriculum | 3x3 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 36/50 | 710,250 | 86.1 | 3x3 95/97 solved |
+| [mlp](progress/mlp.md) | plain network, width 512, blocks 2, reuse 4 | 3x3 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 2,182,158 | 55.6 | 3x3 99/100 solved |
 | [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 3x3 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 828,500 | 79.4 | 3x3 100/100 solved |
