@@ -1,13 +1,13 @@
 # Cube learner progress: variant `big`
 
-Updated 2026-12-22 05:23 UTC · run 17 · 273,421 training steps · 69.3 h of training
+Updated 2026-12-22 05:47 UTC · run 17 · 273,651 training steps · 69.7 h of training
 
 **Now learning: 3x3**
 
 | Size | Scramble depth reached | Cap | Time at cap (needs 3 h) |
 |---|---|---|---|
 | 2x2 | ██████████ 14 | 14 | 3.1 h |
-| 3x3 | ██████████ 30 | 30 | 5.0 h |
+| 3x3 | ██████████ 30 | 30 | 5.1 h |
 | 4x4 | ░░░░░░░░░░ 1 | 50 | 0.0 h |
 | 5x5 | ░░░░░░░░░░ 1 | 70 | 0.0 h |
 
@@ -15,6 +15,8 @@ Updated 2026-12-22 05:23 UTC · run 17 · 273,421 training steps · 69.3 h of tr
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-22 05:47 | 3x3 | 5/5 | 27.8 | - | 374,301 |
+| 12-22 05:31 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
 | 12-22 03:53 | 3x3 | 3/3 | 27.7 | - | 372,707 |
 | 12-22 00:09 | 3x3 | 4/4 | 29.8 | - | 404,657 |
 | 12-21 23:49 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
@@ -25,13 +27,12 @@ Updated 2026-12-22 05:23 UTC · run 17 · 273,421 training steps · 69.3 h of tr
 | 12-21 11:55 | 3x3 | 4/4 | 31.2 | - | 428,287 |
 | 12-21 11:35 | 2x2 | 100/100 | 10.8 | 10.8 | 1,892 |
 | 12-21 06:13 | 3x3 | 4/4 | 32.8 | - | 452,561 |
-| 12-21 05:53 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
-| 12-21 00:30 | 3x3 | 4/4 | 30.8 | - | 421,304 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-22 05:27 | 3x3 | 30 | 0.250 | 37 | 13.6 |
 | 12-22 05:20 | 3x3 | 30 | 0.237 | 37 | 13.6 |
 | 12-22 05:13 | 3x3 | 30 | 0.236 | 37 | 13.8 |
 | 12-22 05:07 | 3x3 | 30 | 0.230 | 37 | 13.6 |
@@ -46,6 +47,5 @@ Updated 2026-12-22 05:23 UTC · run 17 · 273,421 training steps · 69.3 h of tr
 | 12-22 04:06 | 3x3 | 30 | 0.195 | 37 | 13.4 |
 | 12-22 04:00 | 3x3 | 30 | 0.191 | 15 | 13.5 |
 | 12-22 03:43 | 3x3 | 30 | 0.237 | 37 | 13.7 |
-| 12-22 03:37 | 3x3 | 30 | 0.248 | 38 | 13.8 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
