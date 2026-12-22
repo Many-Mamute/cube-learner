@@ -9,7 +9,9 @@ nothing else once started. **Progress: [PROGRESS.md](PROGRESS.md).**
   solved = 0; any other cube = 1 + the best estimate among the cubes one move away,
   with a frozen copy of the network giving those estimates.
 - **Easy to hard, twice:** scrambles get longer as it gets accurate; it moves to a
-  bigger cube once it reaches the depth cap and solves 95% of fully random cubes.
+  bigger cube only once it has mastered the current one: 99 of 100 fully random cubes
+  solved, and solutions that have stopped getting shorter over three exams at least 12
+  training hours apart. (Since 22 Dec; variants already on the 4x4 went back to the 3x3.)
 - **Sees pieces, not stickers:** each piece = where it is, where it belongs, how it is
   turned, its type. A transformer reads any number of pieces, so one network serves
   every size and keeps what it learned.

@@ -16,9 +16,9 @@ HOW IT LEARNS ("approximate value iteration", the DeepCubeA idea)
 CURRICULA (easy to hard)
   - Scramble depth: K starts at 1 and goes up by one each time the network can walk
     straight to solved from depth-K scrambles 85% of the time.
-  - Cube size: 2x2 -> 3x3 -> 4x4 -> 5x5. It moves up only after it has trained for
-    at least MIN_HOURS_AT_CAP hours with K at the size's cap, AND the A* search solves
-    95% of fully random cubes of that size.
+  - Cube size: 2x2 -> 3x3 -> 4x4 -> 5x5. It moves up only once the size is MASTERED
+    (see exam_verdict): 99 of the 100 benchmark cubes solved, and solutions that have
+    stopped getting shorter over three exams spread across a day or more of training.
 
 SPEED-UP: ANSWER REUSE
   Working out training answers (scoring every neighbour with the frozen network) is
@@ -38,7 +38,10 @@ from .search import solve, beam_solve, estimate, optimal_length_2x2
 SIZES = [2, 3, 4, 5]
 DEPTH_CAP = {2: 14, 3: 30, 4: 50, 5: 70}
 BATCH = {2: 512, 3: 256, 4: 128, 5: 64}
-MIN_HOURS_AT_CAP = 3.0   # hours at a size's depth cap before it may move up
+MIN_HOURS_AT_CAP = 3.0   # hours at a size's depth cap before its first exam
+EXAM_CUBES, EXAM_MISSES = 100, 1                # an exam is every benchmark cube; at most 1 may go unsolved
+EXAM_GAP_H, EXAM_RETRY_H = 12.0, 6.0            # training hours at the cap between exams (after a pass / a fail)
+EXAM_GAIN = 0.5          # "still improving" = the last two exams beat all earlier ones by this many moves on average
 REUSE = int(os.environ.get("REUSE", 4))
 EVAL_NODES = {2: 20_000, 3: 30_000, 4: 20_000, 5: 15_000}
 BEAM_WIDTH = {3: 1000, 4: 500, 5: 300}     # beam search for 3x3 and up
@@ -48,7 +51,6 @@ VARIANT = os.environ.get("VARIANT", "main")
 # train exactly as before, so they serve as the comparison.
 IMPROVED = os.environ.get("IMPROVED") == "1"
 REHEARSE = 0.10 if IMPROVED else 0.25          # share of batches spent on smaller, already-learned sizes
-SCREEN_EVERY = 15_000 if IMPROVED else 5_000   # steps between promotion screens once the cap hours are met
 MIN_DEPTH_GAP, MAX_K_STEPS = 0.3, 15_000       # curriculum: see depth_gap()
 CKPT = f"checkpoint/{VARIANT}"
 
@@ -181,26 +183,97 @@ def benchmark(cube):
     with open(path) as f:
         return json.load(f)
 
+def solve_benchmark(net, cube, scramble, res):
+    """Solve one benchmark cube and add the outcome to res."""
+    res["count"] += 1
+    pos, rot = cube.solved(1)
+    for name in scramble.split():
+        pos, rot = cube.apply(pos, rot, cube.move_index(name))
+    if cube.n == 2:                                 # A* on the 2x2: near-optimal, compared with the exact length
+        path, nodes = solve(net, cube, pos, rot, max_nodes=EVAL_NODES[cube.n])
+    else:                                           # beam search on bigger cubes (see search.beam_solve)
+        path, nodes = beam_solve(net, cube, pos, rot, width=BEAM_WIDTH[cube.n], max_depth=BEAM_DEPTH[cube.n])
+    res["nodes"].append(nodes)
+    if path is not None:
+        res["solved"] += 1; res["lengths"].append(len(path))
+        if cube.n == 2:
+            res["optimal"].append(optimal_length_2x2(cube, pos, rot))
+
+def new_result(n):
+    return {"size": n, "solved": 0, "count": 0, "lengths": [], "optimal": [], "nodes": []}
+
+def exam_due(state, n):
+    """Time to start an exam for the current size n?"""
+    cap = state["cap_seconds"][str(n)] / 3600
+    if state["kmax"][str(n)] < DEPTH_CAP[n] or cap < MIN_HOURS_AT_CAP:
+        return False
+    past = state["exams"].get(str(n), [])
+    return not past or cap - past[-1]["cap_h"] >= (EXAM_GAP_H if past[-1]["passed"] else EXAM_RETRY_H)
+
+def exam_chunk(state, net, cube, max_minutes=8):
+    """Work through the exam in short chunks (no training in between), so saves keep happening and an exam
+    cut off by the end of a run carries on in the next one. Stops early once too many cubes are missed.
+    Returns True when the exam is finished."""
+    e = state["exam"]
+    t_stop = time.time() + max_minutes * 60
+    while e["count"] < EXAM_CUBES and e["count"] - e["solved"] <= EXAM_MISSES:
+        if time.time() > t_stop:
+            return False
+        solve_benchmark(net, cube, benchmark(cube)[e["count"]], e)
+    return True
+
+def exam_verdict(exams):
+    """Mastered = the latest exam is passed (99+/100) AND the solutions are as short as this network gets:
+    2x2: within 0.1 move of the exact optimum; bigger cubes: three exams passed, with the last two no more
+    than EXAM_GAIN moves better than the best before them. Same 100 cubes each time, so averages compare."""
+    if not exams or not exams[-1]["passed"]:
+        return False
+    if exams[-1].get("avg_optimal") is not None:
+        return exams[-1]["avg"] - exams[-1]["avg_optimal"] <= 0.1
+    avgs = [x["avg"] for x in exams if x["passed"]]
+    return len(avgs) >= 3 and min(avgs[:-2]) - min(avgs[-2:]) < EXAM_GAIN
+
+def finish_exam(state, n):
+    """Record the finished exam; move up a size if n is now mastered."""
+    e = state.pop("exam")
+    e["time"] = time.strftime("%m-%d %H:%M", time.gmtime()); state["evals"].append(e)
+    known = [o for o in e["optimal"] if o is not None]
+    exams = state["exams"].setdefault(str(n), [])
+    exams.append({"time": e["time"], "cap_h": state["cap_seconds"][str(n)] / 3600, "solved": e["solved"], "count": e["count"],
+                  "passed": e["count"] == EXAM_CUBES and e["count"] - e["solved"] <= EXAM_MISSES,
+                  "avg": float(np.mean(e["lengths"])) if e["lengths"] else None,
+                  "avg_optimal": float(np.mean(known)) if known else None})
+    print(f"exam {n}x{n}: {exams[-1]}", flush=True)
+    if exam_verdict(exams):
+        state["mastered"].append(n)
+        if state["size_index"] < len(SIZES) - 1:
+            state["size_index"] += 1
+        print(f"  -> {n}x{n} mastered", flush=True)
+
+def apply_mastery_rule(state):
+    """States saved before the exam rule (22 Dec) go back to the first size not mastered under it. The 2x2
+    counts as mastered for them (100/100 at optimal length in every check). Depths and weights are kept;
+    the model as it was is also saved on branch models-<variant>-before-mastery."""
+    if "mastered" in state:
+        return
+    old = state["size_index"]
+    state["mastered"], state["exams"] = ([2] if old > 0 else []), {}
+    state["size_index"] = min(old, 1)
+    if old > 1:
+        print(f"back from {SIZES[old]}x{SIZES[old]} to the 3x3 until it is mastered", flush=True)
+        if os.environ.get("PUSH_PROGRESS"):
+            src = f"models-{VARIANT}"
+            subprocess.run(["git", "fetch", "-q", "--depth", "1", "origin", src], check=True)
+            subprocess.run(["git", "push", "-q", "-f", "origin", f"FETCH_HEAD:refs/heads/{src}-before-mastery"], check=True)
+
 def evaluate(net, cube, rng, count, max_minutes=15):
     """A* on the fixed benchmark cubes. For the 2x2 also compare with the exact shortest length."""
-    res = {"size": cube.n, "solved": 0, "count": 0, "lengths": [], "optimal": [], "nodes": []}
+    res = new_result(cube.n)
     t_stop = time.time() + max_minutes * 60
     for scramble in benchmark(cube)[:count]:
         if time.time() > t_stop:
             break                                       # keep the run inside GitHub's 6-hour limit
-        res["count"] += 1
-        pos, rot = cube.solved(1)
-        for name in scramble.split():
-            pos, rot = cube.apply(pos, rot, cube.move_index(name))
-        if cube.n == 2:                                 # A* on the 2x2: near-optimal, compared with the exact length
-            path, nodes = solve(net, cube, pos, rot, max_nodes=EVAL_NODES[cube.n])
-        else:                                           # beam search on bigger cubes (see search.beam_solve)
-            path, nodes = beam_solve(net, cube, pos, rot, width=BEAM_WIDTH[cube.n], max_depth=BEAM_DEPTH[cube.n])
-        res["nodes"].append(nodes)
-        if path is not None:
-            res["solved"] += 1; res["lengths"].append(len(path))
-            if cube.n == 2:
-                res["optimal"].append(optimal_length_2x2(cube, pos, rot))
+        solve_benchmark(net, cube, scramble, res)
     return res
 
 def write_progress(state):
@@ -213,7 +286,15 @@ def write_progress(state):
         k = state["kmax"][str(s)]
         bar = "█" * round(10 * k / DEPTH_CAP[s]) + "░" * (10 - round(10 * k / DEPTH_CAP[s]))
         lines.append(f"| {s}x{s} | {bar} {k} | {DEPTH_CAP[s]} | {state.get('cap_seconds', {}).get(str(s), 0)/3600:.1f} h |")
-    lines += ["", "## Tests on fully random cubes (A* search)", "",
+    lines += ["", "## Mastery exams", "", f"To move up: {EXAM_CUBES - EXAM_MISSES}/{EXAM_CUBES} random cubes solved, and solutions no longer "
+              f"getting shorter over 3 exams at least {EXAM_GAP_H:.0f} training hours apart. An exam stops early at {EXAM_MISSES + 1} misses.", "",
+              "| When (UTC) | Size | Solved | Avg moves | Passed |", "|---|---|---|---|---|"]
+    if state.get("exam"):
+        lines.append(f"| in progress | {state['exam']['size']}x{state['exam']['size']} | {state['exam']['solved']}/{state['exam']['count']} so far | - | - |")
+    for s, x in sorted(((s, x) for s, xs in state.get("exams", {}).items() for x in xs), key=lambda t: t[1]["time"])[-12:][::-1]:
+        avg = f"{x['avg']:.1f}" if x["avg"] is not None else "-"
+        lines.append(f"| {x['time']} | {s}x{s} | {x['solved']}/{x['count']} | {avg} | {'yes' if x['passed'] else 'no'} |")
+    lines += ["", "## Tests on fully random cubes (A* on the 2x2, beam search on bigger cubes)", "",
               "| When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |", "|---|---|---|---|---|---|"]
     for e in state["evals"][-12:][::-1]:
         L = f"{np.mean(e['lengths']):.1f}" if e["lengths"] else "-"
@@ -274,6 +355,7 @@ def main():
         print(f"training for {(t_end - time.time()) / 60:.0f} minutes", flush=True)
     state = load_state(); state["runs"] += 1
     state.setdefault("cap_seconds", {str(n): 0.0 for n in SIZES})
+    apply_mastery_rule(state)
     extra = ", improved targets/curriculum" if IMPROVED else ""
     state["settings"] = (f"plain network, width {os.environ.get('MLP_WIDTH', 512)}, blocks {os.environ.get('MLP_BLOCKS', 2)}, reuse {REUSE}"
                          if os.environ.get("ARCH") == "mlp" else
@@ -300,7 +382,7 @@ def main():
                 state.clear()
                 state.update({"size_index": 0, "kmax": {str(n): 1 for n in SIZES}, "steps": 0, "target_updates": 0,
                               "train_seconds": 0.0, "runs": 1, "history": [], "evals": [], "settings": settings,
-                              "cap_seconds": {str(n): 0.0 for n in SIZES}})
+                              "cap_seconds": {str(n): 0.0 for n in SIZES}, "mastered": [], "exams": {}})
                 target.load_state_dict(net.state_dict())
     else:
         target.load_state_dict(net.state_dict())
@@ -312,6 +394,15 @@ def main():
 
     while time.time() < t_end:
         n = SIZES[state["size_index"]]
+        if n not in state["mastered"] and ("exam" in state or exam_due(state, n)):
+            state.setdefault("exam", new_result(n))
+            if exam_chunk(state, net, cubes[n], max_minutes=min(8, (t_end - time.time()) / 60)):
+                finish_exam(state, n)
+            if time.time() - last_save > args.save_every * 60:
+                state["train_seconds"] += time.time() - last_save; last_save = time.time()
+                save(state, net, target, opt)
+            t_log, steps_at_log = time.time(), state["steps"]      # exam time is not training speed
+            continue
         if state["size_index"] > 0 and rng.random() < REHEARSE:
             n = SIZES[rng.integers(0, state["size_index"])]       # keep practising smaller cubes
         cube, k = cubes[n], state["kmax"][str(n)]
@@ -378,18 +469,6 @@ def main():
             if ck < DEPTH_CAP[cur] and go:
                 state["kmax"][str(cur)] = ck + 1
                 state["k_steps"][str(cur)] = 0
-            elif (ck >= DEPTH_CAP[cur] and state["size_index"] < len(SIZES) - 1 and state["steps"] % SCREEN_EVERY == 0
-                  and state["cap_seconds"][str(cur)] >= MIN_HOURS_AT_CAP * 3600 and t_end - time.time() > 10 * 60):
-                # quick screen first (5 cubes, up to 8 min): a 15-min test that can only fit ~7 cubes wasted a
-                # quarter of training and could never reach the 10 cubes needed. Only a perfect screen,
-                # with 45+ min left in the run, earns the full 20-cube test (up to 40 min).
-                e = evaluate(net, ccube, rng, 5, max_minutes=8)
-                if e["count"] == 5 and e["solved"] == 5 and t_end - time.time() > 50 * 60:
-                    e = evaluate(net, ccube, rng, 20, max_minutes=40)
-                e["time"] = time.strftime("%m-%d %H:%M", time.gmtime()); state["evals"].append(e)
-                if e["count"] >= 10 and e["solved"] >= 0.95 * e["count"]:
-                    state["size_index"] += 1
-                    print(f"  -> moving up to {SIZES[state['size_index']]}x{SIZES[state['size_index']]}", flush=True)
 
         if time.time() - last_save > args.save_every * 60:
             state["train_seconds"] += time.time() - last_save; last_save = time.time()
