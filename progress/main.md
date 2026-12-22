@@ -1,6 +1,6 @@
 # Cube learner progress: variant `main`
 
-Updated 2026-12-22 19:09 UTC · run 22 · 694,934 training steps · 83.1 h of training
+Updated 2026-12-22 19:27 UTC · run 22 · 694,934 training steps · 83.4 h of training
 
 **Now learning: 3x3**
 
@@ -17,7 +17,7 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Passed |
 |---|---|---|---|---|
-| in progress | 3x3 | 55/55 so far | - | - |
+| in progress | 3x3 | 66/66 so far | - | - |
 
 ## Tests on fully random cubes (A* on the 2x2, beam search on bigger cubes)
 
