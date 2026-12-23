@@ -1,13 +1,13 @@
 # Cube learner progress: variant `big`
 
-Updated 2026-12-23 20:17 UTC · run 26 · 331,260 training steps · 107.5 h of training
+Updated 2026-12-23 20:33 UTC · run 26 · 331,472 training steps · 107.8 h of training
 
 **Now learning: 3x3**
 
 | Size | Scramble depth reached | Cap | Time at cap (needs 3 h) |
 |---|---|---|---|
 | 2x2 | ██████████ 14 | 14 | 3.1 h |
-| 3x3 | ██████████ 30 | 30 | 24.1 h |
+| 3x3 | ██████████ 30 | 30 | 24.2 h |
 | 4x4 | ░░░░░░░░░░ 1 | 50 | 0.0 h |
 | 5x5 | ░░░░░░░░░░ 1 | 70 | 0.0 h |
 
@@ -17,6 +17,7 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Passed |
 |---|---|---|---|---|
+| in progress | 3x3 | 2/2 so far | - | - |
 | 12-23 01:12 | 3x3 | 100/100 | 30.1 | yes |
 
 ## Tests on fully random cubes (A* on the 2x2, beam search on bigger cubes)
