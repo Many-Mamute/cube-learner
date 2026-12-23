@@ -7,11 +7,29 @@ on:
   schedule:
     - cron: "15 1,7,13,19 * * *"     # UTC; runs end ~06:30, 12:30, 18:30 UTC = 07:30, 13:30, 19:30 Madrid (awake hours)
   workflow_dispatch:
-
+    inputs:
+      variant:
+        description: Which variant to train
+        type: choice
+        options: [all, main, big, reuse8, mlp]
+        default: all
 
 permissions:
   contents: write
   actions: write            # lets a finished run start the next one
+
+env:
+  # Settings per variant (one line each). A new variant also goes in the two lists of names: "options" above, "matrix" below.
+  #   main:   IMPROVEMENTS.md changes from 20 Dec
+  #   reuse8: unchanged, the comparison for main
+  #   mlp:    trial, plain network, ~4x more steps/min
+  SETTINGS: |
+    {
+      "main":   {"d_model": 96,  "layers": 3, "reuse": 4, "improved": "1"},
+      "big":    {"d_model": 160, "layers": 4, "reuse": 4, "improved": "1"},
+      "reuse8": {"d_model": 96,  "layers": 3, "reuse": 8},
+      "mlp":    {"d_model": 96,  "layers": 3, "reuse": 4, "arch": "mlp"}
+    }
 
 jobs:
   train:
@@ -19,15 +37,12 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      matrix:                  # variants trained side by side on separate free machines
-        include:
-          - {variant: main,  d_model: 96,  layers: 3, reuse: 4, improved: "1"}   # IMPROVEMENTS.md changes from 20 Dec
-          - {variant: big,   d_model: 160, layers: 4, reuse: 4, improved: "1"}
-          - {variant: reuse8, d_model: 96, layers: 3, reuse: 8}                  # unchanged: comparison for main
-          - {variant: mlp,   d_model: 96,  layers: 3, reuse: 4, arch: mlp}   # trial: plain network, ~4x more steps/min
+      matrix:                  # variants train side by side on separate free machines; timer and push start all of them
+        variant: ${{ fromJSON((inputs.variant || 'all') == 'all' && '["main","big","reuse8","mlp"]' || format('["{0}"]', inputs.variant)) }}
     concurrency:
       group: ${{ matrix.variant == 'main' && 'train' || format('train-{0}', matrix.variant) }}
       cancel-in-progress: false   # running jobs finish; new code starts at the next run
+      # One leg per variant runs and at most one waits; a newer waiting leg replaces an older one (shown as "cancelled").
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,14 +55,15 @@ jobs:
       - name: Install
         run: pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
       - name: Train
+        shell: bash            # adds pipefail: without it "| tee" hides a crash, and a crashing leg would restart itself forever
         env:
           PUSH_PROGRESS: "1"
           VARIANT: ${{ matrix.variant }}
-          D_MODEL: ${{ matrix.d_model }}
-          LAYERS: ${{ matrix.layers }}
-          REUSE: ${{ matrix.reuse }}
-          ARCH: ${{ matrix.arch || 'transformer' }}
-          IMPROVED: ${{ matrix.improved || '0' }}
+          D_MODEL: ${{ fromJSON(env.SETTINGS)[matrix.variant].d_model }}
+          LAYERS: ${{ fromJSON(env.SETTINGS)[matrix.variant].layers }}
+          REUSE: ${{ fromJSON(env.SETTINGS)[matrix.variant].reuse }}
+          ARCH: ${{ fromJSON(env.SETTINGS)[matrix.variant].arch || 'transformer' }}
+          IMPROVED: ${{ fromJSON(env.SETTINGS)[matrix.variant].improved || '0' }}
         run: |
           git config user.name "cube-learner bot"
           git config user.email "actions@users.noreply.github.com"
@@ -60,16 +76,15 @@ jobs:
           for p in progress benchmarks PROGRESS.md checkpoint/*/state.json checkpoint/*/model_config.json; do git add "$p" 2>/dev/null || true; done
           git commit -m "Training progress $(date -u '+%Y-%m-%d %H:%M')" || exit 0
           for i in 1 2 3 4 5; do git pull --rebase --autostash -X theirs && git push && break; sleep $((RANDOM % 20 + 5)); done
-
-  next:
-    # GitHub's timed starts can be hours late or skipped, so each run starts the next one itself.
-    # (The timer above stays as a backup.) Runs end before 00:30, 06:30, 12:30, 18:30 UTC.
-    needs: train
-    if: needs.train.result == 'success'   # a failing run doesn't loop; the timer restarts things later
-    runs-on: ubuntu-latest
-    steps:
-      - name: Start the next run
+      - name: Start this variant's next leg
+        # GitHub's timed starts can be hours late or skipped, so each leg starts its own successor, without waiting for the
+        # other variants. (The timer above stays as a backup.) The new leg waits in this variant's concurrency group until
+        # this one ends, so a variant never has two chains. Skipped if a step above failed: a failing variant doesn't loop.
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run train.yml --repo ${{ github.repository }} --ref main
-
+        run: |
+          for i in 1 2 3 4 5; do
+            gh workflow run train.yml --repo ${{ github.repository }} --ref main -f variant=${{ matrix.variant }} && exit 0
+            sleep 15
+          done
+          exit 1
