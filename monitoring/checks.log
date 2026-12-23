@@ -1,1 +1,2 @@
 2026-12-22 19:44 UTC OK
+2026-12-23 02:08 UTC PROBLEM: main, reuse8 and mlp idle since 00:07-00:24 (next job waited for big's 320-min leg) - fixed in 88b7000: each variant now starts its own next leg; verified main/reuse8/mlp training from 01:47, progress advancing; big leg untouched
