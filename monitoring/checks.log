@@ -2,3 +2,4 @@
 2026-12-23 02:08 UTC PROBLEM: main, reuse8 and mlp idle since 00:07-00:24 (next job waited for big's 320-min leg) - fixed in 88b7000: each variant now starts its own next leg; verified main/reuse8/mlp training from 01:47, progress advancing; big leg untouched
 2026-12-23 07:43 UTC OK
 2026-12-23 13:45 UTC OK
+2026-12-23 19:46 UTC PROBLEM: big steps/min halved (~50 -> 24) since its legs moved to slower runners (11:25-18:06 UTC); main also shifted at leg starts; no code cause (cube_learner unchanged since 22 Dec) - no fix, no restart; watching next big leg
