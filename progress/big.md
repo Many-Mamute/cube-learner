@@ -1,13 +1,13 @@
 # Cube learner progress: variant `big`
 
-Updated 2026-12-24 11:36 UTC · run 28 · 343,807 training steps · 120.5 h of training
+Updated 2026-12-24 12:03 UTC · run 28 · 344,000 training steps · 121.0 h of training
 
 **Now learning: 3x3**
 
 | Size | Scramble depth reached | Cap | Time at cap (needs 3 h) |
 |---|---|---|---|
 | 2x2 | ██████████ 14 | 14 | 3.1 h |
-| 3x3 | ██████████ 30 | 30 | 28.6 h |
+| 3x3 | ██████████ 30 | 30 | 28.7 h |
 | 4x4 | ░░░░░░░░░░ 1 | 50 | 0.0 h |
 | 5x5 | ░░░░░░░░░░ 1 | 70 | 0.0 h |
 
@@ -24,6 +24,8 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-24 12:03 | 3x3 | 3/3 | 33.7 | - | 463,281 |
+| 12-24 11:46 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
 | 12-24 06:21 | 3x3 | 6/6 | 30.3 | - | 411,487 |
 | 12-24 06:06 | 2x2 | 100/100 | 10.8 | 10.8 | 1,899 |
 | 12-24 04:46 | 3x3 | 100/100 | 30.1 | - | 408,464 |
@@ -34,13 +36,12 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-23 12:25 | 3x3 | 5/5 | 31.4 | - | 429,971 |
 | 12-23 12:06 | 2x2 | 100/100 | 10.8 | 10.8 | 1,897 |
 | 12-23 11:25 | 3x3 | 6/6 | 28.2 | - | 379,749 |
-| 12-23 11:09 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
-| 12-23 05:45 | 3x3 | 6/6 | 31.3 | - | 429,348 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-24 11:44 | 3x3 | 30 | 0.180 | 26 | 13.5 |
 | 12-24 11:34 | 3x3 | 30 | 0.224 | 26 | 13.5 |
 | 12-24 11:24 | 3x3 | 30 | 0.225 | 26 | 13.2 |
 | 12-24 11:15 | 3x3 | 30 | 0.217 | 25 | 13.4 |
@@ -55,6 +56,5 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-24 09:47 | 3x3 | 30 | 0.236 | 26 | 13.3 |
 | 12-24 09:37 | 3x3 | 30 | 0.239 | 25 | 13.3 |
 | 12-24 09:28 | 3x3 | 30 | 0.227 | 26 | 13.4 |
-| 12-24 09:18 | 3x3 | 30 | 0.214 | 26 | 13.3 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
