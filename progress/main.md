@@ -1,6 +1,6 @@
 # Cube learner progress: variant `main`
 
-Updated 2026-12-24 10:52 UTC · run 30 · 858,822 training steps · 119.1 h of training
+Updated 2026-12-24 11:02 UTC · run 30 · 859,134 training steps · 119.3 h of training
 
 **Now learning: 3x3**
 
@@ -17,7 +17,7 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Passed |
 |---|---|---|---|---|
-| in progress | 3x3 | 94/94 so far | - | - |
+| 12-24 10:59 | 3x3 | 100/100 | 29.8 | yes |
 | 12-23 10:59 | 3x3 | 100/100 | 29.1 | yes |
 | 12-22 20:13 | 3x3 | 95/97 | 33.0 | no |
 
@@ -25,6 +25,7 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-24 10:59 | 3x3 | 100/100 | 29.8 | - | 402,635 |
 | 12-24 06:17 | 3x3 | 10/10 | 29.3 | - | 394,532 |
 | 12-24 06:05 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
 | 12-23 23:55 | 3x3 | 10/10 | 30.3 | - | 408,937 |
@@ -36,12 +37,12 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-23 11:56 | 3x3 | 4/5 | 33.5 | - | 604,611 |
 | 12-23 11:41 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
 | 12-23 10:59 | 3x3 | 100/100 | 29.1 | - | 391,668 |
-| 12-23 06:18 | 3x3 | 10/10 | 33.6 | - | 461,277 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-24 11:01 | 3x3 | 30 | 0.168 | 92 | 13.5 |
 | 12-24 08:41 | 3x3 | 30 | 0.180 | 98 | 13.5 |
 | 12-24 08:38 | 3x3 | 30 | 0.177 | 97 | 13.4 |
 | 12-24 08:35 | 3x3 | 30 | 0.182 | 97 | 13.3 |
@@ -56,6 +57,5 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-24 08:12 | 3x3 | 30 | 0.172 | 93 | 13.2 |
 | 12-24 08:10 | 3x3 | 30 | 0.168 | 98 | 13.7 |
 | 12-24 08:07 | 3x3 | 30 | 0.176 | 99 | 13.1 |
-| 12-24 08:04 | 3x3 | 30 | 0.169 | 98 | 13.3 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
