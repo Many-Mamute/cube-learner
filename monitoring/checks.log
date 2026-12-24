@@ -5,3 +5,4 @@
 2026-12-23 19:46 UTC PROBLEM: big steps/min halved (~50 -> 24) since its legs moved to slower runners (11:25-18:06 UTC); main also shifted at leg starts; no code cause (cube_learner unchanged since 22 Dec) - no fix, no restart; watching next big leg
 2026-12-24 02:25 UTC PROBLEM: main and big crashed at Train start (ValueError in train.py: no finish time left for legs starting 23:45-00:00 UTC; runs 51468044833, 51466976476) and sat idle since 23:49/23:55 - fixed in 5d649e5 (finish-time list wraps past midnight); main and big re-dispatched (runs 51488129082, 51488133217), Train running; mlp and reuse8 untouched
 2026-12-24 07:41 UTC PROBLEM: big steps/min halved again (~55 -> 26) since its 06:22 leg started; same ubuntu-latest label and code as main (~100/min) and reuse8 (~215/min) - runner speed, not code; no fix, no restart; watching next big leg
+2026-12-24 13:42 UTC OK
