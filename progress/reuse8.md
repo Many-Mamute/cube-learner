@@ -1,6 +1,6 @@
 # Cube learner progress: variant `reuse8`
 
-Updated 2026-12-24 05:59 UTC · run 26 · 1,085,500 training steps · 109.7 h of training
+Updated 2026-12-24 06:22 UTC · run 26 · 1,086,500 training steps · 110.1 h of training
 
 **Now learning: 3x3**
 
@@ -23,6 +23,8 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-24 06:22 | 3x3 | 8/8 | 32.1 | - | 438,862 |
+| 12-24 06:06 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-24 05:37 | 3x3 | 8/8 | 33.0 | - | 452,883 |
 | 12-24 05:21 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
 | 12-24 00:00 | 3x3 | 8/8 | 31.8 | - | 436,518 |
@@ -33,13 +35,15 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-23 17:22 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-23 12:00 | 3x3 | 8/8 | 33.4 | - | 461,396 |
 | 12-23 11:43 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
-| 12-23 06:21 | 3x3 | 10/10 | 30.2 | - | 413,223 |
-| 12-23 06:06 | 2x2 | 100/100 | 10.8 | 10.8 | 1,899 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-24 06:06 | 3x3 | 30 | 0.137 | 145 | 12.5 |
+| 12-24 06:04 | 3x3 | 30 | 0.136 | 146 | 12.7 |
+| 12-24 06:02 | 3x3 | 30 | 0.133 | 151 | 12.5 |
+| 12-24 06:00 | 3x3 | 30 | 0.134 | 139 | 12.8 |
 | 12-24 05:59 | 3x3 | 30 | 0.132 | 148 | 12.6 |
 | 12-24 05:57 | 3x3 | 30 | 0.130 | 144 | 12.5 |
 | 12-24 05:55 | 3x3 | 30 | 0.131 | 146 | 12.7 |
@@ -51,9 +55,5 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-24 05:45 | 3x3 | 30 | 0.125 | 144 | 12.5 |
 | 12-24 05:43 | 3x3 | 30 | 0.129 | 146 | 12.2 |
 | 12-24 05:41 | 3x3 | 30 | 0.122 | 151 | 12.5 |
-| 12-24 05:40 | 3x3 | 30 | 0.116 | 131 | 12.7 |
-| 12-24 05:20 | 3x3 | 30 | 0.119 | 142 | 12.6 |
-| 12-24 05:18 | 3x3 | 30 | 0.122 | 151 | 12.6 |
-| 12-24 05:17 | 3x3 | 30 | 0.110 | 146 | 12.1 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
