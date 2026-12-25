@@ -10,3 +10,4 @@
 2026-12-25 01:44 UTC OK: big steps frozen 00:11-01:44 is its 100-cube mastery exam (exam 3->21/21 solved, 3 cubes per ~10 min, committed each step); training resumes after exam - no fix, no restart; main/reuse8/mlp training normally
 2026-12-25 07:42 UTC OK
 2026-12-25 13:41 UTC OK
+2026-12-25 19:43 UTC PROBLEM: big steps/min ~23 (about 55 on fast runners on 12-24, 36 in its 16:10-17:05 leg): same runner-speed slowdown as 12-23 and 12-24; cube_learner unchanged since 12-24 02:04 - no code fix possible, no restart; watching next big leg. main, reuse8, mlp OK
