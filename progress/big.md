@@ -1,6 +1,6 @@
 # Cube learner progress: variant `big`
 
-Updated 2026-12-25 18:01 UTC · run 35 · 399,749 training steps · 150.1 h of training
+Updated 2026-12-25 18:53 UTC · run 35 · 399,831 training steps · 151.0 h of training
 
 **Now learning: 4x4**
 
@@ -25,6 +25,9 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-25 18:53 | 4x4 | 0/1 | - | - | 1,628,964 |
+| 12-25 18:12 | 3x3 | 1/1 | 27.0 | - | 365,767 |
+| 12-25 18:08 | 2x2 | 100/100 | 10.9 | 10.8 | 1,915 |
 | 12-25 17:38 | 4x4 | 0/1 | - | - | 1,611,376 |
 | 12-25 17:12 | 3x3 | 2/2 | 30.5 | - | 418,200 |
 | 12-25 17:06 | 2x2 | 100/100 | 10.8 | 10.8 | 1,910 |
@@ -34,14 +37,12 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-25 00:06 | 3x3 | 6/6 | 28.7 | - | 385,621 |
 | 12-24 23:51 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
 | 12-24 18:29 | 3x3 | 4/4 | 29.2 | - | 396,592 |
-| 12-24 18:10 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
-| 12-24 17:42 | 3x3 | 6/6 | 30.5 | - | 414,136 |
-| 12-24 17:25 | 2x2 | 100/100 | 10.8 | 10.8 | 1,894 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-25 18:02 | 4x4 | 11 | 0.167 | 22 | 15.1 |
 | 12-25 17:51 | 4x4 | 11 | 0.168 | 22 | 14.8 |
 | 12-25 17:05 | 4x4 | 11 | 0.166 | 36 | 15.2 |
 | 12-25 16:58 | 4x4 | 10 | 0.146 | 37 | 14.6 |
@@ -56,6 +57,5 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-25 15:56 | 4x4 | 10 | 0.151 | 38 | 14.8 |
 | 12-25 15:49 | 4x4 | 10 | 0.149 | 36 | 14.8 |
 | 12-25 15:42 | 4x4 | 10 | 0.144 | 36 | 14.5 |
-| 12-25 15:35 | 4x4 | 10 | 0.132 | 37 | 14.0 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
