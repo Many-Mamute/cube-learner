@@ -1,6 +1,6 @@
 # Cube learner progress: variant `big`
 
-Updated 2026-12-26 10:33 UTC · run 38 · 423,393 training steps · 165.3 h of training
+Updated 2026-12-26 10:44 UTC · run 38 · 423,750 training steps · 165.4 h of training
 
 **Now learning: 4x4**
 
@@ -42,6 +42,8 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-26 10:44 | 4x4 | 15 | 0.195 | 38 | 16.4 |
+| 12-26 10:37 | 4x4 | 15 | 0.197 | 37 | 16.0 |
 | 12-26 10:30 | 4x4 | 15 | 0.180 | 36 | 16.7 |
 | 12-26 10:23 | 4x4 | 15 | 0.187 | 37 | 16.1 |
 | 12-26 10:17 | 4x4 | 15 | 0.187 | 36 | 16.0 |
@@ -55,7 +57,5 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-26 09:22 | 4x4 | 15 | 0.172 | 37 | 16.0 |
 | 12-26 09:15 | 4x4 | 15 | 0.151 | 36 | 16.2 |
 | 12-26 09:09 | 4x4 | 15 | 0.199 | 36 | 15.7 |
-| 12-26 09:02 | 4x4 | 15 | 0.197 | 37 | 16.0 |
-| 12-26 08:55 | 4x4 | 15 | 0.196 | 36 | 15.8 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
