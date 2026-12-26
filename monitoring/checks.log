@@ -11,3 +11,4 @@
 2026-12-25 07:42 UTC OK
 2026-12-25 13:41 UTC OK
 2026-12-25 19:43 UTC PROBLEM: big steps/min ~23 (about 55 on fast runners on 12-24, 36 in its 16:10-17:05 leg): same runner-speed slowdown as 12-23 and 12-24; cube_learner unchanged since 12-24 02:04 - no code fix possible, no restart; watching next big leg. main, reuse8, mlp OK
+2026-12-26 01:43 UTC OK: all four variants training (last progress 01:36-01:40 UTC; no failed jobs; models branches present; repo 177 MB); big steps/min ~28 (was 24 on 4x4 earlier, 55 on fast runners 12-24), slow runner, not below half of its 4x4 baseline - watching
