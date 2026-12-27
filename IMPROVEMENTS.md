@@ -41,3 +41,13 @@ Average "moves left" each network predicts for 3x3 cubes scrambled by k random m
 Compare main with reuse8 after a few runs: the estimate for random 3x3 cubes (should rise toward
 16-20 instead of staying ~12), the beam-search 3x3 test results, and the 2x2 forgetting check
 (must stay 100%). If main falls behind reuse8, set `improved` back to off in the workflow.
+
+
+# 27 Dec: `mlp-improved` replaces `big`
+- **Why:** `big` managed ~25 steps/min against ~670 for `mlp`. `mlp` mastered the 3x3 but then spent 41 h at the
+  4x4 depth cap with 0 random 4x4 cubes solved, and its estimate for random 4x4 cubes is low (~17), the problem
+  the three changes above target.
+- **What:** `mlp-improved` = `mlp` with `IMPROVED=1`, started from a copy of `mlp`'s model (6.9M steps, 4x4 at 50/50).
+  The two differ only in that setting, so any gap that opens between them is its effect.
+- **How to judge it:** after several days, compare their estimates for random 4x4 cubes and their 4x4 exams.
+- `big` is paused, not deleted: its model is on branch `models-big`.
