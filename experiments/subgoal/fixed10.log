@@ -1,0 +1,10 @@
+fixed10   cube   0: solved moves=29 scored=302,037 44.9s segments=2
+fixed10   cube   1: solved moves=48 scored=552,097 82.9s segments=5
+fixed10   cube   2: FAILED moves=None scored=611,016 91.8s segments=6
+fixed10   cube   3: FAILED moves=None scored=612,998 92.8s segments=6
+fixed10   cube   4: FAILED moves=None scored=611,527 92.0s segments=6
+fixed10   cube   5: solved moves=35 scored=349,643 52.8s segments=3
+fixed10   cube   6: FAILED moves=None scored=602,645 90.8s segments=6
+fixed10   cube   7: FAILED moves=None scored=612,862 92.9s segments=6
+fixed10   cube   8: FAILED moves=None scored=600,257 90.4s segments=6
+fixed10   cube   9: FAILED moves=None scored=613,092 92.4s segments=6

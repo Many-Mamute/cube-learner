@@ -1,0 +1,10 @@
+margin    cube   0: FAILED moves=None scored=611,141 89.0s segments=9
+margin    cube   1: solved moves=43 scored=382,842 56.2s segments=6
+margin    cube   2: FAILED moves=None scored=607,352 89.7s segments=8
+margin    cube   3: FAILED moves=None scored=602,425 89.8s segments=9
+margin    cube   4: solved moves=27 scored=240,497 35.9s segments=4
+margin    cube   5: solved moves=59 scored=556,499 82.3s segments=8
+margin    cube   6: FAILED moves=None scored=607,236 90.6s segments=19
+margin    cube   7: FAILED moves=None scored=610,033 91.2s segments=12
+margin    cube   8: FAILED moves=None scored=603,303 90.3s segments=12
+margin    cube   9: FAILED moves=None scored=601,363 89.6s segments=11

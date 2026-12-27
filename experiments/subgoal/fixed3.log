@@ -1,0 +1,10 @@
+fixed3    cube   0: FAILED moves=None scored=167,631 22.9s segments=49
+fixed3    cube   1: FAILED moves=None scored=176,748 24.6s segments=52
+fixed3    cube   2: FAILED moves=None scored=183,460 25.4s segments=54
+fixed3    cube   3: solved moves=38 scored=45,391 6.4s segments=13
+fixed3    cube   4: FAILED moves=None scored=172,486 24.2s segments=50
+fixed3    cube   5: FAILED moves=None scored=181,284 25.1s segments=53
+fixed3    cube   6: FAILED moves=None scored=174,099 24.2s segments=51
+fixed3    cube   7: FAILED moves=None scored=185,831 25.8s segments=55
+fixed3    cube   8: FAILED moves=None scored=195,336 27.0s segments=61
+fixed3    cube   9: FAILED moves=None scored=158,830 21.9s segments=46
