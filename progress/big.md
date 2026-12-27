@@ -1,5 +1,7 @@
 # Cube learner progress: variant `big`
 
+**Paused on 27 Dec**, replaced by `mlp-improved`. Model kept on branch `models-big`.
+
 Updated 2026-12-27 14:38 UTC · run 43 · 458,650 training steps · 190.4 h of training
 
 **Now learning: 4x4**
