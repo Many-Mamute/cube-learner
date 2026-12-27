@@ -1,6 +1,6 @@
 # Cube learner progress: variant `big`
 
-Updated 2026-12-27 12:57 UTC · run 43 · 456,752 training steps · 188.7 h of training
+Updated 2026-12-27 13:07 UTC · run 43 · 456,989 training steps · 188.9 h of training
 
 **Now learning: 4x4**
 
