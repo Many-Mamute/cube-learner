@@ -29,5 +29,7 @@ nothing else once started. **Progress: [PROGRESS.md](PROGRESS.md).**
 - `cube_learner/engine.py` - batch cube engine for any size
 - `cube_learner/model.py` - the network
 - `cube_learner/search.py` - A* solver and exact 2x2 scorer
+- `cube_learner/subgoal.py` - checkpoint search (commit every few moves; experiment, not used by training);
+  benchmark: `cube_learner/subgoal_bench.py`, run by hand with the `subgoal-bench` workflow
 - `cube_learner/train.py` - training loop, curricula, saving, PROGRESS.md
 - `.github/workflows/train.yml` - the 6-hourly schedule

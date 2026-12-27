@@ -1,0 +1,58 @@
+name: subgoal-bench
+# Checkpoint-search benchmark (cube_learner/subgoal.py): only started by hand, never by a push or a timer.
+# Reads a saved network from models-<variant>; never writes to main or to any model branch, so training is untouched.
+# Results: the "subgoal-<variant>" artifact of each run (one JSON per method), summarised in experiments/subgoal/.
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: Which variant's network to test
+        type: choice
+        options: [reuse8, main, big, mlp]
+        default: reuse8
+      cubes:
+        description: Benchmark cubes (indices into benchmarks/3x3.json)
+        default: "0-9"
+      methods:
+        description: JSON list of methods (see METHODS in cube_learner/subgoal_bench.py)
+        default: '["beam","fixed1","fixed2","fixed3","fixed4","fixed6","fixed10","estimate","margin"]'
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        method: ${{ fromJSON(inputs.methods) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install
+        run: pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - name: Get the saved network
+        run: |
+          git fetch --depth=1 origin models-${{ inputs.variant }}
+          git show FETCH_HEAD:checkpoint/${{ inputs.variant }}/model.pt > model.pt
+          echo "network from models-${{ inputs.variant }} at $(git rev-parse FETCH_HEAD)" | tee network.txt
+      - name: Benchmark
+        run: |
+          python -m cube_learner.subgoal_bench --weights model.pt --cubes "${{ inputs.cubes }}" \
+            --methods ${{ matrix.method }} --out ${{ matrix.method }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: subgoal-${{ inputs.variant }}-${{ matrix.method }}
+          path: |
+            ${{ matrix.method }}.json
+            network.txt
