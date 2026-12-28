@@ -47,8 +47,11 @@ def _axis_rotation(axis):
     return _key[tuple(m.ravel())]
 
 class Cube:
-    def __init__(self, n):
-        self.n = n
+    def __init__(self, n, same_centres=False):
+        """same_centres: treat centres of the same colour as interchangeable, as they are on a real cube.
+        Every cube is then stored in one standard labelling (see relabel_centres), so two cubes that
+        look the same ARE the same to the network, to the search's duplicate check and to training."""
+        self.n, self.same_centres = n, same_centres
         k = self.k = n - 1
         coords = range(-k, k + 1, 2)
         self.home = np.array([p for p in product(coords, repeat=3) if max(abs(x) for x in p) == k], dtype=np.int8)
@@ -71,7 +74,60 @@ class Cube:
         # reference piece for normalising: DBL corner (even N) or the U centre (odd N)
         ref = (-k, -k, -k) if n % 2 == 0 else (0, k, 0)
         self.ref = int(np.flatnonzero((self.home == np.array(ref)).all(1))[0])
+        if same_centres:
+            self._setup_centres()
         self.features_static = np.concatenate([self.home / k, np.eye(3)[self.kind - 1]], 1).astype(np.float32)
+
+    # ---------------------------------------------------------------- same-coloured centres
+    def _slot(self, pos):
+        """Position -> one number (its place in a side x side x side box)."""
+        p = pos.astype(np.int64) + self.k; side = 2 * self.k + 1
+        return (p[..., 0] * side + p[..., 1]) * side + p[..., 2]
+
+    def _setup_centres(self):
+        self.cent = np.flatnonzero(self.kind == 1)
+        home, C = self.home[self.cent], len(self.cent)
+        self.centre_at = np.full((2 * self.k + 1) ** 3, -1); self.centre_at[self._slot(home)] = np.arange(C)
+        # centre_rot[i, j]: a rotation that carries centre i's home to centre j's home (0 when i == j)
+        self.centre_rot = np.zeros((C, C), dtype=np.int8)
+        for r in range(23, -1, -1):                                  # downwards, so that rotation 0 wins
+            j = self.centre_at[self._slot(home @ ROT[r].T)]
+            self.centre_rot[np.arange(C), j] = r
+        # centres that can swap places: same colour and same distance from the middle of the face
+        face = self.normals[self.cent, 0]
+        kinds = {}
+        for i in range(C):
+            kinds.setdefault((int(face[i]), tuple(sorted(np.abs(home[i])))), []).append(i)
+        self.centre_groups = [np.array(g) for g in kinds.values() if len(g) > 1]
+        self.group_of = np.full(C, -1)
+        for i, g in enumerate(self.centre_groups):
+            self.group_of[g] = i
+        if self.n % 2:
+            # odd N: hold the cube by where its middle U and F centres point, not by the U centre's spin
+            U, F = NORMALS[2], NORMALS[4]
+            self.ref_f = int(np.flatnonzero((self.home == F * self.k).all(1))[0])
+            self.hold = np.zeros((24, 24), dtype=np.int8)
+            for a in range(24):
+                for b in range(24):
+                    hit = np.flatnonzero((ROT @ U == ROT[a] @ U).all(1) & (ROT @ F == ROT[b] @ F).all(1))
+                    self.hold[a, b] = hit[0] if len(hit) else 0
+
+    def relabel_centres(self, pos, rot):
+        """Rename same-coloured centres into one standard labelling: a centre slot that shows its own colour
+        holds its own piece; the rest are paired off in a fixed order. Changes no sticker."""
+        at = self.centre_at[self._slot(pos[:, self.cent])]           # (B, C): slot each centre is in
+        colour = np.empty_like(at); np.put_along_axis(colour, at, np.broadcast_to(self.group_of, at.shape), 1)
+        new = np.broadcast_to(np.arange(at.shape[1]), at.shape).copy()
+        b, slot = np.nonzero(colour != self.group_of)                # slots showing another colour
+        if len(b):
+            # wrong slots sorted by the colour they show, and missing pieces sorted by their colour, pair up
+            show, own = colour[b, slot], self.group_of[slot]
+            i, j = np.lexsort((slot, show, b)), np.lexsort((slot, own, b))
+            new[b[j], slot[j]] = slot[i]
+        pos, rot = pos.copy(), rot.copy()
+        pos[:, self.cent] = self.home[self.cent][new]
+        rot[:, self.cent] = self.centre_rot[np.arange(at.shape[1]), new]
+        return pos, rot
 
     # ---------------------------------------------------------------- batches
     def solved(self, b):
@@ -93,11 +149,14 @@ class Cube:
         return self.normalise(pos, rot)
 
     def normalise(self, pos, rot):
-        r = INV[rot[:, self.ref]]
+        if self.same_centres and self.n % 2:
+            r = INV[self.hold[rot[:, self.ref], rot[:, self.ref_f]]]
+        else:
+            r = INV[rot[:, self.ref]]
         R = ROT[r]
         pos = np.einsum("bij,bpj->bpi", R, pos.astype(np.int64)).astype(np.int8)
         rot = MUL[r[:, None], rot]
-        return pos, rot
+        return self.relabel_centres(pos, rot) if self.same_centres else (pos, rot)
 
     def is_solved(self, pos, rot):
         """Solved = every sticker points the way it did on the solved cube."""
