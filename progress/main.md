@@ -1,6 +1,6 @@
 # Cube learner progress: variant `main`
 
-Updated 2026-12-28 13:00 UTC · run 52 · 1,139,651 training steps · 216.9 h of training
+Updated 2026-12-28 13:16 UTC · run 52 · 1,139,651 training steps · 217.2 h of training
 
 **Now learning: 4x4**
 
@@ -17,7 +17,7 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Passed |
 |---|---|---|---|---|
-| in progress | 4x4 | 0/1 so far | - | - |
+| 12-28 13:16 | 4x4 | 0/2 | - | no |
 | 12-25 10:33 | 3x3 | 100/100 | 30.5 | yes |
 | 12-24 10:59 | 3x3 | 100/100 | 29.8 | yes |
 | 12-23 10:59 | 3x3 | 100/100 | 29.1 | yes |
@@ -27,6 +27,7 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-28 13:16 | 4x4 | 0/2 | - | - | 1,578,334 |
 | 12-28 12:01 | 4x4 | 0/2 | - | - | 1,573,794 |
 | 12-28 11:40 | 3x3 | 3/3 | 32.0 | - | 435,401 |
 | 12-28 11:36 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
@@ -38,7 +39,6 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-28 00:07 | 2x2 | 100/100 | 10.8 | 10.8 | 1,892 |
 | 12-27 23:40 | 4x4 | 0/2 | - | - | 1,589,692 |
 | 12-27 23:14 | 3x3 | 2/2 | 33.5 | - | 459,432 |
-| 12-27 23:11 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 
 ## Training log (latest first)
 
