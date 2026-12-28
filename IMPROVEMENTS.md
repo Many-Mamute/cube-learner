@@ -76,3 +76,5 @@ Compare main with reuse8 after a few runs: the estimate for random 3x3 cubes (sh
   it solved 6/10 cubes at 6 moves and 1/10 at 14, although its depth shows 50/50, because depth rises after
   5,000 steps whatever the result.
 - **Use:** only for a variant trained with it from the start; older models learned the other labelling.
+- **Now training:** `mlp-centres`, started 28 Dec from zero. It is `mlp` with only this setting changed, so compare it with
+  `mlp`'s history: hours to master the 3x3, then its 4x4 exams.

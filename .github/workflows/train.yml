@@ -11,7 +11,7 @@ on:
       variant:
         description: Which variant to train
         type: choice
-        options: [all, main, reuse8, mlp, mlp-improved]
+        options: [all, main, reuse8, mlp, mlp-improved, mlp-centres]
         default: all
 
 permissions:
@@ -24,6 +24,7 @@ env:
   #   reuse8: unchanged, the comparison for main
   #   mlp:    plain network, ~10x more steps/min; the comparison for mlp-improved
   #   mlp-improved: mlp plus the IMPROVEMENTS.md changes; started 27 Dec from a copy of mlp's model
+  #   mlp-centres: mlp plus interchangeable same-coloured centres (IMPROVEMENTS.md, 28 Dec); started 28 Dec from zero
   #   big:    paused 27 Dec (slowest variant). Model kept on branch models-big; to resume, add it back to the two lists
   SETTINGS: |
     {
@@ -31,7 +32,8 @@ env:
       "big":    {"d_model": 160, "layers": 4, "reuse": 4, "improved": "1"},
       "reuse8": {"d_model": 96,  "layers": 3, "reuse": 8},
       "mlp":    {"d_model": 96,  "layers": 3, "reuse": 4, "arch": "mlp"},
-      "mlp-improved": {"d_model": 96, "layers": 3, "reuse": 4, "arch": "mlp", "improved": "1"}
+      "mlp-improved": {"d_model": 96, "layers": 3, "reuse": 4, "arch": "mlp", "improved": "1"},
+      "mlp-centres": {"d_model": 96, "layers": 3, "reuse": 4, "arch": "mlp", "same_centres": "1"}
     }
 
 jobs:
@@ -41,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:                  # variants train side by side on separate free machines; timer and push start all of them
-        variant: ${{ fromJSON((inputs.variant || 'all') == 'all' && '["main","reuse8","mlp","mlp-improved"]' || format('["{0}"]', inputs.variant)) }}
+        variant: ${{ fromJSON((inputs.variant || 'all') == 'all' && '["main","reuse8","mlp","mlp-improved","mlp-centres"]' || format('["{0}"]', inputs.variant)) }}
     concurrency:
       group: ${{ matrix.variant == 'main' && 'train' || format('train-{0}', matrix.variant) }}
       cancel-in-progress: false   # running jobs finish; new code starts at the next run
@@ -67,6 +69,7 @@ jobs:
           REUSE: ${{ fromJSON(env.SETTINGS)[matrix.variant].reuse }}
           ARCH: ${{ fromJSON(env.SETTINGS)[matrix.variant].arch || 'transformer' }}
           IMPROVED: ${{ fromJSON(env.SETTINGS)[matrix.variant].improved || '0' }}
+          SAME_CENTRES: ${{ fromJSON(env.SETTINGS)[matrix.variant].same_centres || '0' }}
         run: |
           git config user.name "cube-learner bot"
           git config user.email "actions@users.noreply.github.com"
