@@ -51,3 +51,28 @@ Compare main with reuse8 after a few runs: the estimate for random 3x3 cubes (sh
   The two differ only in that setting, so any gap that opens between them is its effect.
 - **How to judge it:** after several days, compare their estimates for random 4x4 cubes and their 4x4 exams.
 - `big` is paused, not deleted: its model is on branch `models-big`.
+
+
+# 28 Dec: same-coloured centres (`SAME_CENTRES=1`, off by default)
+- **Problem:** on a real 4x4 the four centres of one colour are interchangeable, but the network, the training
+  scrambles and the search's duplicate check see 24 different centres. `is_solved` accepts any arrangement, yet the
+  networks rate solved cubes with same-coloured centres swapped as far from solved (average main 10.2, mlp 5.1,
+  mlp-improved 3.0; should be 0). There are about 95 million such arrangements, and random cubes can end in any of them.
+- **Fix:** `Cube(n, same_centres=True)` renames same-coloured centres into one standard labelling after every move, so
+  cubes that look the same are stored the same. On odd N it also ignores how the middle centres are spun (a solved 3x3
+  with its U centre spun is not recognised as solved without this).
+- **Test (4x4 only, plain network, 2 seeds each, ~37 min on one core, 27,000-29,000 steps, depth 14-15; beam width 100,
+  40 cubes per seed, solved out of 80):**
+
+| Scramble moves | without fix | with fix | without fix, centres swapped | with fix, centres swapped |
+|---|---|---|---|---|
+| 6 | 80 | 80 | 51 | 80 |
+| 8 | 79 | 78 | 38 | 78 |
+| 10 | 78 | 73 | 26 | 73 |
+| 12 | 67 | 54 | 11 | 54 |
+
+- **Not shown:** that this alone solves random 4x4 cubes; that needs a long training run. Without swapped centres the fix
+  was somewhat worse at 10-12 moves (it had slightly fewer steps). `mlp` is also weak close to solved: with beam width 200
+  it solved 6/10 cubes at 6 moves and 1/10 at 14, although its depth shows 50/50, because depth rises after
+  5,000 steps whatever the result.
+- **Use:** only for a variant trained with it from the start; older models learned the other labelling.

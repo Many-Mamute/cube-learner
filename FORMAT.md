@@ -23,6 +23,9 @@ The order of pieces does not matter. The network also takes N.
 **Orientation convention:** before reading the pieces, turn the whole cube so the reference
 piece is back where it belongs: the DBL corner (even N) or the U centre (odd N).
 
+**Same-coloured centres:** if `model_config.json` has `"same_centres": true`, also rename same-coloured centres
+with `Cube(n, same_centres=True).relabel_centres` first, and on odd N hold the cube by its middle U and F centres.
+
 ## Output
 Estimated number of moves left, where a move is a quarter turn of any single layer (inner
 slices included). Half turns count as 2.

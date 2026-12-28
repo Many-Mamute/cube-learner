@@ -50,6 +50,9 @@ VARIANT = os.environ.get("VARIANT", "main")
 # IMPROVED=1 turns on three changes from the 20 Dec diagnosis (see IMPROVEMENTS.md). Variants without it
 # train exactly as before, so they serve as the comparison.
 IMPROVED = os.environ.get("IMPROVED") == "1"
+# SAME_CENTRES=1: same-coloured centres count as interchangeable (see IMPROVEMENTS.md, 28 Dec). Only for a variant
+# trained that way from the start: older models learned the other labelling.
+SAME_CENTRES = os.environ.get("SAME_CENTRES") == "1"
 REHEARSE = 0.10 if IMPROVED else 0.25          # share of batches spent on smaller, already-learned sizes
 MIN_DEPTH_GAP, MAX_K_STEPS = 0.3, 15_000       # curriculum: see depth_gap()
 CKPT = f"checkpoint/{VARIANT}"
@@ -74,6 +77,7 @@ def model_config(net):
     return {"format_version": 1, "arch": "mlp" if net.heads == 0 else "transformer", "d_model": net.d, "layers": net.layers, "heads": net.heads,
             "features": "per piece: current position/k (3), home position/k (3), rotation matrix (9, row-major), "
                         "type one-hot corner/edge/centre (3); see FORMAT.md",
+            "same_centres": SAME_CENTRES,
             "output": "estimated quarter turns left (every single-layer quarter turn = 1)"}
 
 _last_model_push = 0.0
@@ -357,6 +361,7 @@ def main():
     state.setdefault("cap_seconds", {str(n): 0.0 for n in SIZES})
     apply_mastery_rule(state)
     extra = ", improved targets/curriculum" if IMPROVED else ""
+    extra += ", same-coloured centres interchangeable" if SAME_CENTRES else ""
     state["settings"] = (f"plain network, width {os.environ.get('MLP_WIDTH', 512)}, blocks {os.environ.get('MLP_BLOCKS', 2)}, reuse {REUSE}"
                          if os.environ.get("ARCH") == "mlp" else
                          f"width {os.environ.get('D_MODEL', 96)}, layers {os.environ.get('LAYERS', 3)}, reuse {REUSE}") + extra
@@ -387,7 +392,7 @@ def main():
     else:
         target.load_state_dict(net.state_dict())
     target.eval()
-    cubes = {n: Cube(n) for n in SIZES}
+    cubes = {n: Cube(n, SAME_CENTRES) for n in SIZES}
     rng = np.random.default_rng(int(time.time()))
     last_save, t_run = time.time(), time.time()
     losses, steps_at_log, since_update, t_log = [], state["steps"], 0, time.time()
