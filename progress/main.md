@@ -1,6 +1,6 @@
 # Cube learner progress: variant `main`
 
-Updated 2026-12-28 17:13 UTC · run 52 · 1,148,531 training steps · 221.1 h of training
+Updated 2026-12-28 17:46 UTC · run 52 · 1,148,989 training steps · 221.7 h of training
 
 **Now learning: 4x4**
 
@@ -8,7 +8,7 @@ Updated 2026-12-28 17:13 UTC · run 52 · 1,148,531 training steps · 221.1 h of
 |---|---|---|---|
 | 2x2 | ██████████ 14 | 14 | 3.1 h |
 | 3x3 | ██████████ 30 | 30 | 36.3 h |
-| 4x4 | ██████████ 50 | 50 | 5.2 h |
+| 4x4 | ██████████ 50 | 50 | 5.3 h |
 | 5x5 | ░░░░░░░░░░ 1 | 70 | 0.0 h |
 
 ## Mastery exams
@@ -27,6 +27,9 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-28 17:46 | 4x4 | 0/1 | - | - | 1,587,619 |
+| 12-28 17:29 | 3x3 | 2/2 | 38.0 | - | 526,890 |
+| 12-28 17:24 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-28 13:16 | 4x4 | 0/2 | - | - | 1,578,334 |
 | 12-28 12:01 | 4x4 | 0/2 | - | - | 1,573,794 |
 | 12-28 11:40 | 3x3 | 3/3 | 32.0 | - | 435,401 |
@@ -36,14 +39,12 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-28 05:52 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-28 00:30 | 4x4 | 0/1 | - | - | 1,583,384 |
 | 12-28 00:13 | 3x3 | 2/2 | 42.5 | - | 596,487 |
-| 12-28 00:07 | 2x2 | 100/100 | 10.8 | 10.8 | 1,892 |
-| 12-27 23:40 | 4x4 | 0/2 | - | - | 1,589,692 |
-| 12-27 23:14 | 3x3 | 2/2 | 33.5 | - | 459,432 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-28 17:19 | 4x4 | 50 | 0.174 | 38 | 19.8 |
 | 12-28 17:12 | 4x4 | 50 | 0.172 | 38 | 19.9 |
 | 12-28 17:06 | 4x4 | 50 | 0.194 | 37 | 20.0 |
 | 12-28 16:59 | 4x4 | 50 | 0.212 | 38 | 20.1 |
@@ -58,6 +59,5 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-28 16:00 | 4x4 | 50 | 0.188 | 38 | 20.0 |
 | 12-28 15:53 | 4x4 | 50 | 0.194 | 38 | 20.3 |
 | 12-28 15:47 | 4x4 | 50 | 0.195 | 37 | 20.4 |
-| 12-28 15:40 | 4x4 | 50 | 0.188 | 38 | 20.1 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
