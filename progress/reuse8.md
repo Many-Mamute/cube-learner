@@ -1,13 +1,13 @@
 # Cube learner progress: variant `reuse8`
 
-Updated 2026-12-29 05:12 UTC · run 55 · 2,103,996 training steps · 228.5 h of training
+Updated 2026-12-29 05:37 UTC · run 55 · 2,105,000 training steps · 228.9 h of training
 
 **Now learning: 3x3**
 
 | Size | Scramble depth reached | Cap | Time at cap (needs 3 h) |
 |---|---|---|---|
 | 2x2 | ██████████ 14 | 14 | 3.0 h |
-| 3x3 | ██████████ 30 | 30 | 53.0 h |
+| 3x3 | ██████████ 30 | 30 | 53.1 h |
 | 4x4 | ██████████ 50 | 50 | 2.2 h |
 | 5x5 | ░░░░░░░░░░ 1 | 70 | 0.0 h |
 
@@ -28,6 +28,8 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-29 05:37 | 3x3 | 6/6 | 37.5 | - | 519,009 |
+| 12-29 05:22 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-29 00:00 | 3x3 | 9/9 | 29.1 | - | 392,215 |
 | 12-28 23:44 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-28 18:21 | 3x3 | 10/10 | 29.2 | - | 393,715 |
@@ -38,13 +40,16 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-28 11:43 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-28 09:48 | 3x3 | 100/100 | 29.8 | - | 402,358 |
 | 12-28 06:21 | 3x3 | 8/8 | 39.9 | - | 559,662 |
-| 12-28 06:05 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
-| 12-28 05:34 | 3x3 | 10/10 | 29.2 | - | 393,240 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-29 05:21 | 3x3 | 30 | 0.136 | 129 | 13.3 |
+| 12-29 05:19 | 3x3 | 30 | 0.131 | 131 | 13.5 |
+| 12-29 05:17 | 3x3 | 30 | 0.124 | 126 | 13.4 |
+| 12-29 05:15 | 3x3 | 30 | 0.122 | 128 | 13.3 |
+| 12-29 05:13 | 3x3 | 30 | 0.113 | 130 | 13.4 |
 | 12-29 05:11 | 3x3 | 30 | 0.126 | 140 | 13.4 |
 | 12-29 05:10 | 3x3 | 30 | 0.123 | 137 | 13.3 |
 | 12-29 05:08 | 3x3 | 30 | 0.126 | 132 | 13.4 |
@@ -55,10 +60,5 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-29 04:58 | 3x3 | 30 | 0.110 | 142 | 13.1 |
 | 12-29 04:57 | 3x3 | 30 | 0.121 | 140 | 13.2 |
 | 12-29 04:55 | 3x3 | 30 | 0.136 | 136 | 13.2 |
-| 12-29 04:53 | 3x3 | 30 | 0.133 | 131 | 13.2 |
-| 12-29 04:51 | 3x3 | 30 | 0.128 | 137 | 13.1 |
-| 12-29 04:49 | 3x3 | 30 | 0.127 | 137 | 13.2 |
-| 12-29 04:47 | 3x3 | 30 | 0.126 | 136 | 13.5 |
-| 12-29 04:46 | 3x3 | 30 | 0.123 | 135 | 13.1 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
