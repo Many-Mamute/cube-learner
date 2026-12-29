@@ -8,5 +8,5 @@ Updated 2026-12-29 00:21 UTC. Several variants train side by side; tap a name fo
 | [main](progress/main.md) | width 96, layers 3, reuse 4, improved targets/curriculum | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 1,164,705 | 227.9 | 4x4 0/2 solved |
 | [mlp](progress/mlp.md) | plain network, width 512, blocks 2, reuse 4 | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 8,216,147 | 199.0 | 4x4 0/10 solved |
 | [mlp-centres](progress/mlp-centres.md) | plain network, width 512, blocks 2, reuse 4, same-coloured centres interchangeable | 3x3 | 2x2: 14/14 · 3x3: 30/30 | 436,413 | 9.6 | 3x3 10/10 solved |
-| [mlp-improved](progress/mlp-improved.md) | plain network, width 512, blocks 2, reuse 4, improved targets/curriculum | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 8,227,719 | 198.8 | 4x4 1/10 solved |
-| [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 3x3 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 2,061,750 | 223.3 | 3x3 9/9 solved |
+| [mlp-improved](progress/mlp-improved.md) | plain network, width 512, blocks 2, reuse 4, improved targets/curriculum | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 8,220,952 | 198.6 | 4x4 1/10 solved |
+| [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 3x3 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 2,064,691 | 223.7 | 3x3 9/9 solved |
