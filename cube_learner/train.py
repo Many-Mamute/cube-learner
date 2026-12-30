@@ -56,6 +56,8 @@ SAME_CENTRES = os.environ.get("SAME_CENTRES") == "1"
 REHEARSE = 0.10 if IMPROVED else 0.25          # share of batches spent on smaller, already-learned sizes
 MIN_DEPTH_GAP, MAX_K_STEPS = 0.3, 15_000       # curriculum: see depth_gap()
 CKPT = f"checkpoint/{VARIANT}"
+MAX_SIZE = int(os.environ.get("MAX_SIZE", 5))  # a variant that masters this size stays on it instead of moving up
+PAUSED = {"main": "30 Dec", "mlp": "30 Dec", "mlp-improved": "30 Dec"}     # only for the note in PROGRESS.md
 
 def load_state():
     if os.environ.get("PUSH_PROGRESS"):
@@ -250,7 +252,7 @@ def finish_exam(state, n):
     print(f"exam {n}x{n}: {exams[-1]}", flush=True)
     if exam_verdict(exams):
         state["mastered"].append(n)
-        if state["size_index"] < len(SIZES) - 1:
+        if state["size_index"] < len(SIZES) - 1 and SIZES[state["size_index"] + 1] <= MAX_SIZE:
             state["size_index"] += 1
         print(f"  -> {n}x{n} mastered", flush=True)
 
@@ -331,7 +333,8 @@ def write_summary():
         depth = " · ".join(f"{s}x{s}: {st['kmax'][str(s)]}/{DEPTH_CAP[s]}" for s in SIZES if st["kmax"][str(s)] > 1 or s == n)
         e = st["evals"][-1] if st["evals"] else None
         test = f"{e['size']}x{e['size']} {e['solved']}/{e['count']} solved" if e else "-"
-        rows.append(f"| [{v}](progress/{v}.md) | {st.get('settings', '')} | {n}x{n} | {depth} | {st['steps']:,} | "
+        note = f"PAUSED {PAUSED[v]} (3x3 first) - " if v in PAUSED else ""
+        rows.append(f"| [{v}](progress/{v}.md) | {note}{st.get('settings', '')} | {n}x{n} | {depth} | {st['steps']:,} | "
                     f"{st['train_seconds']/3600:.1f} | {test} |")
     with open("PROGRESS.md", "w") as f:
         f.write("\n".join(rows) + "\n")

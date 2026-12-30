@@ -20,6 +20,7 @@ permissions:
 
 env:
   # Settings per variant (one line each). A new variant also goes in the two lists of names: "options" above, "matrix" below.
+  #   PAUSED 30 Dec, models kept: main, mlp, mlp-improved (they were on the 4x4)
   #   main:   IMPROVEMENTS.md changes from 20 Dec
   #   reuse8: unchanged, the comparison for main
   #   mlp:    plain network, ~10x more steps/min; the comparison for mlp-improved
@@ -38,12 +39,15 @@ env:
 
 jobs:
   train:
+    # Paused 30 Dec (Campante: optimise the 3x3 before the 4x4). Their last legs still ask for a successor: it is skipped here.
+    # Models stay on branches models-<variant>. To resume one, take it off this line and add it back to the matrix below.
+    if: ${{ !contains(fromJSON('["main","mlp","mlp-improved"]'), inputs.variant) }}
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
       fail-fast: false
       matrix:                  # variants train side by side on separate free machines; timer and push start all of them
-        variant: ${{ fromJSON((inputs.variant || 'all') == 'all' && '["main","reuse8","mlp","mlp-improved","mlp-centres"]' || format('["{0}"]', inputs.variant)) }}
+        variant: ${{ fromJSON((inputs.variant || 'all') == 'all' && '["reuse8","mlp-centres"]' || format('["{0}"]', inputs.variant)) }}
     concurrency:
       group: ${{ matrix.variant == 'main' && 'train' || format('train-{0}', matrix.variant) }}
       cancel-in-progress: false   # running jobs finish; new code starts at the next run
@@ -64,6 +68,7 @@ jobs:
         env:
           PUSH_PROGRESS: "1"
           VARIANT: ${{ matrix.variant }}
+          MAX_SIZE: "3"          # no variant moves on to the 4x4 for now (30 Dec)
           D_MODEL: ${{ fromJSON(env.SETTINGS)[matrix.variant].d_model }}
           LAYERS: ${{ fromJSON(env.SETTINGS)[matrix.variant].layers }}
           REUSE: ${{ fromJSON(env.SETTINGS)[matrix.variant].reuse }}
