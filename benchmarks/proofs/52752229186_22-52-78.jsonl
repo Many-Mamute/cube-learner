@@ -1,0 +1,3 @@
+{"cube": 22, "at_least": 20, "best": 20, "solution": "D' R B' R F' R' L' B D R' F' B' R' B L F' D B R L'", "positions": 10447495183, "seconds": 565.9}
+{"cube": 52, "at_least": 20, "best": 20, "solution": "R F U L' D D R' F' B' L F' R' U' R' B' R L F L' B'", "positions": 22045789170, "seconds": 1195.1}
+{"cube": 78, "at_least": 20, "best": 20, "solution": "F R' L' F B L U' F' L D B R' L' U D B U' F R L'", "positions": 14270914783, "seconds": 767.7}
