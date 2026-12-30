@@ -18,6 +18,9 @@ nothing else once started. **Progress: [PROGRESS.md](PROGRESS.md).**
 - **Solves with batched weighted A*:** explores the cubes with the best
   0.6 x moves made + estimated moves left, scoring thousands at once.
 
+**Since 30 Dec the 3x3 comes first:** the 4x4 variants are paused (models kept) until the 3x3 averages within 0.5
+moves of optimal on 100 random cubes.
+
 ## Speed-ups
 - Whole batches of cubes are numpy arrays; a move is one array operation.
 - Every neighbour of a training batch is scored in one network call.
@@ -32,4 +35,7 @@ nothing else once started. **Progress: [PROGRESS.md](PROGRESS.md).**
 - `cube_learner/subgoal.py` - checkpoint search (commit every few moves; experiment, not used by training);
   benchmark: `cube_learner/subgoal_bench.py`, run by hand with the `subgoal-bench` workflow
 - `cube_learner/train.py` - training loop, curricula, saving, PROGRESS.md
+- `cube_learner/walk3.py` - 3x3-only trainer that aims for optimal solutions (variants optimal3, optimal3-wide)
+- `optimal/` - the V14 optimal solver and `prove.py`, which finds the optimal length of the 100 test cubes;
+  run by hand with the `prove-optimal` workflow, answers in `benchmarks/3x3-optimal.json`
 - `.github/workflows/train.yml` - the 6-hourly schedule

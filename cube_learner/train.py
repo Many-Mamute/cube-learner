@@ -96,16 +96,19 @@ def save(state, net, target, opt, final=False):
         json.dump(state, f)
     write_progress(state)
     if os.environ.get("PUSH_PROGRESS"):
-        # big networks (the plain-network trial: ~90 MB of files) push their model files once an
-        # hour and at the end of the run, not every 10 min, so GitHub isn't flooded with old copies
-        global _last_model_push
-        big = sum(p.numel() for p in net.parameters()) > 2_000_000
-        if final or not big or time.time() - _last_model_push > 3600:
-            push_models(); _last_model_push = time.time()
-        # share progress and the small state file during the run
-        for cmd in (["git", "add", "PROGRESS.md", "progress", "benchmarks", f"{CKPT}/state.json", f"{CKPT}/model_config.json"], ["git", "commit", "-qm", "Progress update"],
-                    ["git", "pull", "-q", "--rebase", "--autostash", "-X", "theirs"], ["git", "push", "-q"]):
-            subprocess.run(cmd, capture_output=True)
+        push_all(sum(p.numel() for p in net.parameters()), final)
+
+def push_all(n_weights, final=False):
+    """Push the model files and the progress pages."""
+    # big networks (the plain-network trial: ~90 MB of files) push their model files once an
+    # hour and at the end of the run, not every 10 min, so GitHub isn't flooded with old copies
+    global _last_model_push
+    if final or n_weights <= 2_000_000 or time.time() - _last_model_push > 3600:
+        push_models(); _last_model_push = time.time()
+    # share progress and the small state file during the run
+    for cmd in (["git", "add", "PROGRESS.md", "progress", "benchmarks", f"{CKPT}/state.json", f"{CKPT}/model_config.json"], ["git", "commit", "-qm", "Progress update"],
+                ["git", "pull", "-q", "--rebase", "--autostash", "-X", "theirs"], ["git", "push", "-q"]):
+        subprocess.run(cmd, capture_output=True)
 
 MODEL_FILES = ["model.pt", "weights.npz", "model_config.json", "state.json"]
 
@@ -330,22 +333,20 @@ def write_summary():
         with open(path) as f:
             st = json.load(f)
         n = SIZES[st["size_index"]]
-        depth = " · ".join(f"{s}x{s}: {st['kmax'][str(s)]}/{DEPTH_CAP[s]}" for s in SIZES if st["kmax"][str(s)] > 1 or s == n)
+        depth = st.get("depth_note") or " · ".join(f"{s}x{s}: {st['kmax'][str(s)]}/{DEPTH_CAP[s]}" for s in SIZES if st["kmax"][str(s)] > 1 or s == n)
         e = st["evals"][-1] if st["evals"] else None
         test = f"{e['size']}x{e['size']} {e['solved']}/{e['count']} solved" if e else "-"
+        if e and e.get("gap") is not None:
+            test += f", {e['gap']:.2f} moves above optimal"
         note = f"PAUSED {PAUSED[v]} (3x3 first) - " if v in PAUSED else ""
         rows.append(f"| [{v}](progress/{v}.md) | {note}{st.get('settings', '')} | {n}x{n} | {depth} | {st['steps']:,} | "
                     f"{st['train_seconds']/3600:.1f} | {test} |")
     with open("PROGRESS.md", "w") as f:
         f.write("\n".join(rows) + "\n")
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--minutes", type=float, default=340)
-    ap.add_argument("--save-every", type=float, default=10, help="minutes")
-    args = ap.parse_args()
-    torch.set_num_threads(os.cpu_count() or 2)
-    t_end = time.time() + args.minutes * 60
+def end_time(minutes):
+    """When this run stops training, or None if it only had to wait."""
+    t_end = time.time() + minutes * 60
     if os.environ.get("PUSH_PROGRESS"):
         # Runs should finish just before 00:30, 06:30, 12:30 or 18:30 UTC (Campante's awake hours).
         # A run that started late (e.g. queued behind another) trains only until the next of those.
@@ -358,8 +359,19 @@ def main():
             # too close to a finish time: wait it out so the next run starts after it
             print("too close to the next finish time; waiting for it to pass", flush=True)
             time.sleep(max(0, t_end - time.time()) + 15 * 60)
-            return
+            return None
         print(f"training for {(t_end - time.time()) / 60:.0f} minutes", flush=True)
+    return t_end
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--minutes", type=float, default=340)
+    ap.add_argument("--save-every", type=float, default=10, help="minutes")
+    args = ap.parse_args()
+    torch.set_num_threads(os.cpu_count() or 2)
+    t_end = end_time(args.minutes)
+    if t_end is None:
+        return
     state = load_state(); state["runs"] += 1
     state.setdefault("cap_seconds", {str(n): 0.0 for n in SIZES})
     apply_mastery_rule(state)
