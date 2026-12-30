@@ -9,5 +9,6 @@ Updated 2026-12-30 11:52 UTC. Several variants train side by side; tap a name fo
 | [mlp](progress/mlp.md) | PAUSED 30 Dec (3x3 first) - plain network, width 512, blocks 2, reuse 4 | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 9,846,571 | 234.2 | 4x4 0/2 solved |
 | [mlp-centres](progress/mlp-centres.md) | plain network, width 512, blocks 2, reuse 4, same-coloured centres interchangeable | 3x3 | 2x2: 14/14 · 3x3: 30/30 | 2,326,140 | 44.9 | 3x3 10/10 solved |
 | [mlp-improved](progress/mlp-improved.md) | PAUSED 30 Dec (3x3 first) - plain network, width 512, blocks 2, reuse 4, improved targets/curriculum | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 9,588,750 | 233.8 | 4x4 0/2 solved |
-| [optimal3-wide](progress/optimal3-wide.md) | 3x3 only, aims for optimal: walk-length answers, no centre twists, outer quarter turns, width 1024, blocks 2 | 3x3 | 3x3 only, walks of 1 to 26 moves | 4,730 | 0.5 | - |
+| [optimal3](progress/optimal3.md) | 3x3 only, aims for optimal: walk-length answers, no centre twists, outer quarter turns, width 512, blocks 2 | 3x3 | 3x3 only, walks of 1 to 26 moves | 29,160 | 0.5 | - |
+| [optimal3-wide](progress/optimal3-wide.md) | 3x3 only, aims for optimal: walk-length answers, no centre twists, outer quarter turns, width 1024, blocks 2 | 3x3 | 3x3 only, walks of 1 to 26 moves | 1,630 | 0.2 | - |
 | [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 3x3 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 2,318,500 | 258.8 | 3x3 9/10 solved |
