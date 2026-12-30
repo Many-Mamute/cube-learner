@@ -1,0 +1,8 @@
+{
+ "format_version": 1,
+ "arch": "walk3",
+ "d_model": 512,
+ "layers": 2,
+ "features": "3x3 only: for each of the 20 corners and edges (engine order), which of its 24 rotations it has, one-hot; see walk3.py",
+ "output": "estimated random-walk length in quarter turns of the outer faces"
+}
