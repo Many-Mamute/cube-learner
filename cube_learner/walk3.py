@@ -144,7 +144,8 @@ def test(net, cubes, width, max_minutes=1e9):
             for m in path:
                 s = apply(s, torch.tensor([m]))
             assert solved(s)[0]
-        rows.append({"cube": i, "moves": None if path is None else len(path), "optimal": c["optimal"], "scored": scored})
+        rows.append({"cube": i, "moves": None if path is None else len(path), "optimal": c["optimal"], "scored": scored,
+                     "solution": None if path is None else " ".join(NAMES[m] for m in path)})
         if time.time() - t0 > max_minutes * 60:
             break
     return rows
