@@ -337,7 +337,7 @@ def write_summary():
         e = st["evals"][-1] if st["evals"] else None
         test = f"{e['size']}x{e['size']} {e['solved']}/{e['count']} solved" if e else "-"
         if e and e.get("gap") is not None:
-            test += f", {e['gap']:.2f} moves above optimal"
+            test += f", at most {e['gap']:.2f} moves above optimal"
         note = f"PAUSED {PAUSED[v]} (3x3 first) - " if v in PAUSED else ""
         rows.append(f"| [{v}](progress/{v}.md) | {note}{st.get('settings', '')} | {n}x{n} | {depth} | {st['steps']:,} | "
                     f"{st['train_seconds']/3600:.1f} | {test} |")

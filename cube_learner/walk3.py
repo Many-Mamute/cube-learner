@@ -144,7 +144,7 @@ def test(net, cubes, width, max_minutes=1e9):
             for m in path:
                 s = apply(s, torch.tensor([m]))
             assert solved(s)[0]
-        rows.append({"cube": i, "moves": None if path is None else len(path), "optimal": c["optimal"], "scored": scored,
+        rows.append({"cube": i, "moves": None if path is None else len(path), "optimal": c["optimal"], "at_least": c["at_least"], "scored": scored,
                      "solution": None if path is None else " ".join(NAMES[m] for m in path)})
         if time.time() - t0 > max_minutes * 60:
             break
@@ -152,11 +152,12 @@ def test(net, cubes, width, max_minutes=1e9):
 
 def summary(rows, width):
     ok = [r for r in rows if r["moves"] is not None]; known = [r for r in ok if r["optimal"] is not None]
+    # where the optimum is not proven yet, the proven minimum stands in for it, so the gap can only be overstated
     mean = lambda x: float(np.mean(x)) if len(x) else None
     return {"time": time.strftime("%m-%d %H:%M", time.gmtime()), "size": 3, "width": width, "solved": len(ok), "count": len(rows),
             "lengths": [r["moves"] for r in ok], "optimal": [r["optimal"] for r in known], "nodes": [r["scored"] for r in rows],
-            "compared": len(known), "gap": mean([r["moves"] - r["optimal"] for r in known]),
-            "share_optimal": mean([r["moves"] == r["optimal"] for r in known])}
+            "compared": len(known), "gap": mean([r["moves"] - r["at_least"] for r in ok]),
+            "share_optimal": mean([r["moves"] == r["at_least"] for r in ok])}
 
 # ---------------------------------------------------------------- training
 def write_progress(state, variant):
@@ -168,7 +169,7 @@ def write_progress(state, variant):
              f"There is no depth curriculum: every batch mixes walks of 1 to {K} moves, so the depth never changes.", "",
              f"Goal before the 4x4: an average gap to optimal of {GOAL} moves or less on all 100 test cubes.", "",
              "## Tests on fully random cubes (beam search)", "",
-             "| When (UTC) | Best cubes kept | Solved | Avg moves | Compared with optimal | Avg gap to optimal | Solved optimally |",
+             "| When (UTC) | Best cubes kept | Solved | Avg moves | Optimum proven for | Avg gap to optimal (at most) | Solved optimally (at least) |",
              "|---|---|---|---|---|---|---|"]
     for e in state["evals"][-15:][::-1]:
         share = "-" if e["share_optimal"] is None else f"{100 * e['share_optimal']:.0f}%"
