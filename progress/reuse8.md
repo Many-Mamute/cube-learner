@@ -1,13 +1,13 @@
 # Cube learner progress: variant `reuse8`
 
-Updated 2026-12-30 16:01 UTC · run 64 · 2,348,500 training steps · 263.1 h of training
+Updated 2026-12-30 16:11 UTC · run 64 · 2,349,750 training steps · 263.3 h of training
 
 **Now learning: 3x3**
 
 | Size | Scramble depth reached | Cap | Time at cap (needs 3 h) |
 |---|---|---|---|
 | 2x2 | ██████████ 14 | 14 | 3.0 h |
-| 3x3 | ██████████ 30 | 30 | 63.8 h |
+| 3x3 | ██████████ 30 | 30 | 63.9 h |
 | 4x4 | ██████████ 50 | 50 | 2.2 h |
 | 5x5 | ░░░░░░░░░░ 1 | 70 | 0.0 h |
 
@@ -46,6 +46,11 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-30 16:11 | 3x3 | 30 | 0.123 | 126 | 13.0 |
+| 12-30 16:09 | 3x3 | 30 | 0.123 | 125 | 13.1 |
+| 12-30 16:07 | 3x3 | 30 | 0.123 | 126 | 12.8 |
+| 12-30 16:05 | 3x3 | 30 | 0.115 | 126 | 13.1 |
+| 12-30 16:03 | 3x3 | 30 | 0.101 | 109 | 12.7 |
 | 12-30 16:01 | 3x3 | 30 | 0.118 | 127 | 12.9 |
 | 12-30 15:59 | 3x3 | 30 | 0.121 | 126 | 13.0 |
 | 12-30 15:57 | 3x3 | 30 | 0.118 | 125 | 13.0 |
@@ -56,10 +61,5 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-30 15:47 | 3x3 | 30 | 0.105 | 126 | 12.8 |
 | 12-30 15:45 | 3x3 | 30 | 0.118 | 127 | 13.0 |
 | 12-30 15:43 | 3x3 | 30 | 0.115 | 122 | 12.9 |
-| 12-30 15:41 | 3x3 | 30 | 0.119 | 127 | 12.8 |
-| 12-30 15:39 | 3x3 | 30 | 0.114 | 126 | 12.8 |
-| 12-30 15:37 | 3x3 | 30 | 0.116 | 126 | 12.9 |
-| 12-30 15:35 | 3x3 | 30 | 0.113 | 126 | 12.8 |
-| 12-30 15:33 | 3x3 | 30 | 0.114 | 122 | 12.6 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
