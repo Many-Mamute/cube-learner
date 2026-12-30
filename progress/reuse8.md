@@ -1,6 +1,6 @@
 # Cube learner progress: variant `reuse8`
 
-Updated 2026-12-30 18:24 UTC · run 65 · 2,361,522 training steps · 265.5 h of training
+Updated 2026-12-30 18:42 UTC · run 66 · 2,361,522 training steps · 265.8 h of training
 
 **Now learning: 3x3**
 
@@ -17,7 +17,7 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Passed |
 |---|---|---|---|---|
-| in progress | 3x3 | 2/2 so far | - | - |
+| in progress | 3x3 | 7/8 so far | - | - |
 | 12-29 23:31 | 3x3 | 37/39 | 31.4 | no |
 | 12-28 09:48 | 3x3 | 100/100 | 29.8 | yes |
 | 12-27 14:06 | 3x3 | 38/40 | 30.0 | no |
