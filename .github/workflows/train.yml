@@ -76,7 +76,7 @@ jobs:
           MLP_WIDTH: ${{ fromJSON(env.SETTINGS)[matrix.variant].width || '512' }}
           D_MODEL: ${{ fromJSON(env.SETTINGS)[matrix.variant].d_model }}
           LAYERS: ${{ fromJSON(env.SETTINGS)[matrix.variant].layers }}
-          REUSE: ${{ fromJSON(env.SETTINGS)[matrix.variant].reuse }}
+          REUSE: ${{ fromJSON(env.SETTINGS)[matrix.variant].reuse || '4' }}
           ARCH: ${{ fromJSON(env.SETTINGS)[matrix.variant].arch || 'transformer' }}
           IMPROVED: ${{ fromJSON(env.SETTINGS)[matrix.variant].improved || '0' }}
           SAME_CENTRES: ${{ fromJSON(env.SETTINGS)[matrix.variant].same_centres || '0' }}
