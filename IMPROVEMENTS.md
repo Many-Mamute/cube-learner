@@ -78,3 +78,20 @@ Compare main with reuse8 after a few runs: the estimate for random 3x3 cubes (sh
 - **Use:** only for a variant trained with it from the start; older models learned the other labelling.
 - **Now training:** `mlp-centres`, started 28 Dec from zero. It is `mlp` with only this setting changed, so compare it with
   `mlp`'s history: hours to master the 3x3, then its 4x4 exams.
+
+
+# 31 Dec: 3x3 training on ARM machines with 16-bit maths (`optimal3`, `optimal3-wide`)
+- **Where the time goes:** ~95% of a training step is the network's matrix maths; making and shuffling the cubes is under 1%.
+- **Machines:** training steps per minute on GitHub's free machines (`experiments/speed/bench.py`; the small network is 512 wide):
+
+| Machine | Small, 32-bit | Small, 16-bit | Wide, 32-bit | Wide, 16-bit |
+|---|---|---|---|---|
+| x86 (AMD EPYC 7763), 4 threads, as before | 421 | 12 | 121 | 2 |
+| x86, 2 threads | 542 | - | 151 | - |
+| ARM (Neoverse-N2), 4 threads | 613 | 1,553 | 165 | 484 |
+| Mac (M2 Pro), 5 threads | 1,336 | 28 | 562 | 7 |
+
+- **Same learning:** 4,000 steps on the same cubes ended at loss 10.875 (32-bit) and 10.877 (16-bit) from zero, and at 9.026 for both
+  from a copy of `optimal3` (averaged network, 312,000 separate examples; one run each, `experiments/speed/quality.py`).
+- **Change:** both variants run on ARM. `walk3.py` uses 16-bit only there, and 2 threads on x86.
+- **Not shown:** that more steps bring solutions closer to optimal. The learning-rate schedule still counts hours, not steps.

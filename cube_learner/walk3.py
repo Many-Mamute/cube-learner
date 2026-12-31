@@ -15,7 +15,7 @@ WHAT IS DIFFERENT FROM train.py
   - Score: the average gap to the optimal length of the same test cubes (benchmarks/3x3-optimal.json).
 """
 
-import argparse, json, math, os, time
+import argparse, json, math, os, platform, time
 import numpy as np
 import torch
 from .engine import Cube, ROT, MUL
@@ -25,6 +25,8 @@ WALKS, BATCH = 1000, 2600               # walks made at once (each gives K examp
 LR, LR_END, LR_HOURS = 1e-3, 2e-5, 96.0  # the learning rate falls along a cosine over this many training hours
 EMA = 0.9995                            # tests use a running average of the weights, which is less noisy
 TEST_WIDTH, TEST_MINUTES = 8192, 12     # end-of-run test
+ARM = platform.machine() == "aarch64"    # GitHub's ARM machines multiply 16-bit numbers in hardware: ~2.5x faster, same learning
+                                        # (IMPROVEMENTS.md, 31 Dec). Never on their x86 machines: ~35x SLOWER there
 GOAL = 0.5                              # ready for the 4x4: average gap to optimal on all 100 cubes
 
 # ---------------------------------------------------------------- the cube: 20 numbers, one per corner or edge
@@ -215,7 +217,8 @@ def save(tr, state, net, avg, opt, final=False):
 
 def train(minutes, save_every):
     from . import train as tr
-    torch.set_num_threads(os.cpu_count() or 2)
+    cpus = os.cpu_count() or 2
+    torch.set_num_threads(cpus if ARM else max(1, cpus // 2))   # x86: 4 "cores" are 2 real ones, and 2 threads are faster
     t_end = tr.end_time(minutes)
     if t_end is None:
         return
@@ -234,7 +237,9 @@ def train(minutes, save_every):
             g["lr"] = lr
         x, y = walks(WALKS, gen)
         for idx in torch.randperm(len(x), generator=gen).split(BATCH):
-            loss = torch.nn.functional.mse_loss(net(x[idx]), y[idx])
+            with torch.autocast("cpu", dtype=torch.bfloat16, enabled=ARM):
+                est = net(x[idx])
+            loss = torch.nn.functional.mse_loss(est.float(), y[idx])
             if not torch.isfinite(loss):
                 raise RuntimeError("the loss is not a number: stopping so that the last good save is kept")
             opt.zero_grad(); loss.backward()
