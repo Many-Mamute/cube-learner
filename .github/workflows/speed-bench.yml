@@ -1,0 +1,28 @@
+name: speed-bench
+# 4-minute trial of the real trainer on ARM and x86, from zero. Saves and pushes nothing.
+on:
+  push:
+    branches: [speed-bench]
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ${{ startsWith(matrix.variant, 'optimal3') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [optimal3, optimal3-wide, x86-check]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - run: rm -rf checkpoint/$VARIANT; python -m cube_learner.walk3 --minutes 3 --save-every 1
+        env:
+          VARIANT: ${{ matrix.variant }}
+          MLP_WIDTH: ${{ matrix.variant == 'optimal3-wide' && '1024' || '512' }}
+          TEST_MINUTES: "1"
