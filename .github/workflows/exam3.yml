@@ -1,0 +1,55 @@
+name: exam-3x3
+
+# Tests a saved 3x3-only network (cube_learner/walk3.py) on the 100 test cubes with a wide search. Run by hand; one line per
+# cube goes to benchmarks/proofs/, and python -m optimal.merge then uses any shorter solutions.
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: Which network
+        default: optimal3-wide
+      width:
+        description: Best cubes kept at each step
+        default: "131072"
+      cubes:
+        description: One entry per machine, as JSON
+        default: '["0:7", "7:14", "14:21", "21:28", "28:35", "35:42", "42:50", "50:57", "57:64", "64:71", "71:78", "78:85", "85:92", "92:100"]'
+
+permissions:
+  contents: write
+
+jobs:
+  exam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        cubes: ${{ fromJSON(inputs.cubes) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - name: Exam
+        shell: bash
+        env:
+          CUBES: ${{ matrix.cubes }}
+          VARIANT: ${{ inputs.variant }}
+          WIDTH: ${{ inputs.width }}
+        run: |
+          mkdir -p benchmarks/proofs
+          python -m cube_learner.walk3 --exam "$CUBES" --width "$WIDTH" --out "benchmarks/proofs/exam_${{ github.run_id }}_${VARIANT}_${CUBES/:/-}.jsonl"
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "cube-learner bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add benchmarks/proofs && git commit -m "3x3 exam results [skip ci]" || exit 0
+          for i in 1 2 3 4 5 6 7 8; do git pull --rebase && git push && exit 0; sleep $((RANDOM % 20 + 5)); done
+          exit 1
