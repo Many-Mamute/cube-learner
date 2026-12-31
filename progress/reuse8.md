@@ -1,13 +1,13 @@
 # Cube learner progress: variant `reuse8`
 
-Updated 2026-12-31 18:03 UTC · run 71 · 2,521,000 training steps · 289.1 h of training
+Updated 2026-12-31 18:22 UTC · run 71 · 2,521,493 training steps · 289.4 h of training
 
 **Now learning: 3x3**
 
 | Size | Scramble depth reached | Cap | Time at cap (needs 3 h) |
 |---|---|---|---|
 | 2x2 | ██████████ 14 | 14 | 3.0 h |
-| 3x3 | ██████████ 30 | 30 | 70.5 h |
+| 3x3 | ██████████ 30 | 30 | 70.6 h |
 | 4x4 | ██████████ 50 | 50 | 2.2 h |
 | 5x5 | ░░░░░░░░░░ 1 | 70 | 0.0 h |
 
@@ -31,6 +31,8 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 12-31 18:22 | 3x3 | 7/7 | 36.4 | - | 502,246 |
+| 12-31 18:06 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-31 17:42 | 3x3 | 100/100 | 30.2 | - | 408,281 |
 | 12-31 17:29 | 3x3 | 7/7 | 36.0 | - | 497,085 |
 | 12-31 17:14 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
@@ -41,13 +43,12 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-31 05:39 | 3x3 | 5/5 | 47.8 | - | 677,965 |
 | 12-31 05:24 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 12-31 00:02 | 3x3 | 7/7 | 29.9 | - | 403,529 |
-| 12-30 23:47 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
-| 12-30 21:00 | 3x3 | 68/70 | 29.5 | - | 420,283 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 12-31 18:05 | 3x3 | 30 | 0.120 | 135 | 13.5 |
 | 12-31 18:03 | 3x3 | 30 | 0.131 | 146 | 13.4 |
 | 12-31 18:01 | 3x3 | 30 | 0.125 | 145 | 13.2 |
 | 12-31 17:59 | 3x3 | 30 | 0.123 | 147 | 13.1 |
@@ -62,6 +63,5 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-31 17:44 | 3x3 | 30 | 0.128 | 104 | 13.4 |
 | 12-31 14:22 | 3x3 | 30 | 0.127 | 137 | 13.3 |
 | 12-31 14:20 | 3x3 | 30 | 0.125 | 142 | 13.4 |
-| 12-31 14:18 | 3x3 | 30 | 0.120 | 141 | 13.3 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
