@@ -90,7 +90,15 @@ if __name__=='__main__':
     N,f,mode=int(sys.argv[1]),sys.argv[2],sys.argv[3]; W1,W3,n,sl,B=map(int,sys.argv[4:9]); torch.set_num_threads(int(os.environ.get('TH',4))); torch.manual_seed(0)
     net=load(N,f,mode); S=Solver(N,net,Three(os.environ.get('NET3','nets/optimal3.npz'))); S.frames=Frames(S.e); NF=int(os.environ.get('FRAMES',1)); fr=list(range(len(S.frames.L)))[::max(1,len(S.frames.L)//NF)][:NF]; S.e.atlas(int(os.environ.get('ATLAS',1000000))); print('exact zones: fold',S.e.ar,'3x3',S.t.ar,flush=True); tot=[]
     L=int(os.environ.get('LEN',0)) or None
-    for i,x in enumerate(S.e.scramble(n,seed=int(os.environ.get('SCR',5)),L=L)):
+    PUB=os.environ.get('PUB'); X=None
+    if PUB:      # the cubes of the public competition, from this number on, next to the best public solution
+        z=np.load('corpus4.npz'); X=[]; pb=[]
+        for c in range(int(PUB),int(PUB)+n):
+            k=np.flatnonzero(z['cube']==c); k=k[z['length'][k].argmin()]; x=S.e.start[:1]; pb.append(int(z['length'][k]))
+            for m in reversed(z['moves'][k][:pb[-1]].tolist()): x=S.e.step(x,S.e.inv[torch.tensor([int(m)])])
+            X.append(x[0])
+        print('best public lengths',pb,'average',np.mean(pb),flush=True)
+    for i,x in enumerate(X if PUB else S.e.scramble(n,seed=int(os.environ.get('SCR',5)),L=L)):
         r=solve(S,x,W1,W3,sl,B,mode=mode,frames=fr)
         if r: assert S.check(x,r['moves']) and len(r['moves'])==r['total']; tot.append(r['total']); print(i,{k:v for k,v in r.items() if k!='moves'},flush=True)
         else: print(i,'not solved',flush=True)

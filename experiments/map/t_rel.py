@@ -47,6 +47,6 @@ class E2:      # same engine, richer view for the network; positions are still t
     def enc(s,x): return enc(x)
     def hash(s,x): return env.hash(x)
 v=E2(); g=env.sol[None]; print(kind,'joined tokens on a solved cube equal the slot pairing:',bool((rel(g)==PA[0]).all()))
-net=Net(R0+EX,env.M,W); avg,n,l,_=train(v,net,'Q',mins,26,log=mins*6); print(f'{kind} steps={n} loss={l:.3f}',flush=True); os.makedirs('out',exist_ok=True); torch.save(avg.state_dict(),f'out/rel_{kind}.pt')
+net=Net(R0+EX,env.M,W); avg,n,l,_=train(v,net,'Q',mins,int(os.environ.get('K',26)),log=mins*6); print(f'{kind} steps={n} loss={l:.3f}',flush=True); os.makedirs('out',exist_ok=True); torch.save(avg.state_dict(),f'out/rel_{kind}.pt')
 X,o=scrambles(env,int(os.environ.get('NC',100)),'3x3-optimal'); env.atlas(2000000)
 for w in eval(os.environ.get('WS','(2048,16384)')): print(kind,evaluate(v,avg,'Q',X,o,w,45),flush=True)
