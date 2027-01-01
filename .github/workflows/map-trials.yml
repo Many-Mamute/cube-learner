@@ -1,0 +1,53 @@
+name: map-trials
+
+# Trials of the move-direction map (experiments/map). Runs only on branch map-method, when jobs.json changes: one free ARM
+# machine per line of jobs.json. Results are printed in the log and kept as artifacts. Never touches the training on main.
+on:
+  push:
+    branches: [map-method]
+    paths: ["experiments/map/jobs.json"]
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.j.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: j
+        run: echo "jobs=$(jq -c . experiments/map/jobs.json)" >> "$GITHUB_OUTPUT"
+  trial:
+    needs: list
+    name: ${{ matrix.job.n }}
+    runs-on: ${{ matrix.job.os || 'ubuntu-24.04-arm' }}
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        job: ${{ fromJSON(needs.list.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - name: Run
+        shell: bash
+        working-directory: experiments/map
+        env:
+          CMD: ${{ matrix.job.c }}
+        run: |
+          mkdir -p out
+          bash -c "$CMD" 2>&1 | tee out/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-${{ strategy.job-index }}
+          path: |
+            experiments/map/out
+            experiments/map/*_*.pt
+          retention-days: 30

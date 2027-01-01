@@ -1,0 +1,13 @@
+[{"n":"learn2 d0","c":"TH=4 python learn2.py 0 25"},
+{"n":"learn2 d2","c":"TH=4 python learn2.py 2 40"},
+{"n":"learn2 d4","c":"TH=4 python learn2.py 4 40"},
+{"n":"learn2 d8","c":"TH=4 python learn2.py 8 40"},
+{"n":"learn2 d16","c":"TH=4 python learn2.py 16 40"},
+{"n":"learn2 d32","c":"TH=4 python learn2.py 32 40"},
+{"n":"learn2 d64","c":"TH=4 python learn2.py 64 40"},
+{"n":"learn2 d128","c":"TH=4 python learn2.py 128 40"},
+{"n":"sym3 tied 768","c":"python sym3.py 1 768 40 4"},
+{"n":"sym3 tied 1536","c":"python sym3.py 1 1536 40 4"},
+{"n":"sym3 tied 2304","c":"python sym3.py 1 2304 40 4"},
+{"n":"sym3 free 512","c":"python sym3.py 0 512 40 4"},
+{"n":"sym3 free 1536","c":"python sym3.py 0 1536 40 4"}]
