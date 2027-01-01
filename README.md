@@ -36,6 +36,8 @@ moves of optimal on 100 random cubes.
   benchmark: `cube_learner/subgoal_bench.py`, run by hand with the `subgoal-bench` workflow
 - `cube_learner/train.py` - training loop, curricula, saving, PROGRESS.md
 - `cube_learner/walk3.py` - 3x3-only trainer that aims for optimal solutions (variants optimal3, optimal3-wide)
+- `cube_learner/moves12.py` - 3x3-only network that scores all 12 moves in one look, learning from optimal3 (variant optimal3-moves),
+  and a faster search that any of the 3x3-only networks can use
 - `optimal/` - the V14 optimal solver and `prove.py`, which finds the optimal length of the 100 test cubes;
   run by hand with the `prove-optimal` workflow, answers in `benchmarks/3x3-optimal.json`
 - `.github/workflows/train.yml` - the 6-hourly schedule

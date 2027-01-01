@@ -1,7 +1,7 @@
 name: exam-3x3
 
-# Tests a saved 3x3-only network (cube_learner/walk3.py) on the 100 test cubes with a wide search. Run by hand; one line per
-# cube goes to benchmarks/proofs/, and python -m optimal.merge then uses any shorter solutions.
+# Tests a saved 3x3-only network (cube_learner/walk3.py; optimal3-moves uses moves12.py) on the 100 test cubes with a wide
+# search. Run by hand; one line per cube goes to benchmarks/proofs/, and python -m optimal.merge then uses any shorter solutions.
 on:
   workflow_dispatch:
     inputs:
@@ -44,7 +44,7 @@ jobs:
           WIDTH: ${{ inputs.width }}
         run: |
           mkdir -p benchmarks/proofs
-          python -m cube_learner.walk3 --exam "$CUBES" --width "$WIDTH" --out "benchmarks/proofs/exam_${{ github.run_id }}_${VARIANT}_${CUBES/:/-}.jsonl"
+          python -m cube_learner.${{ inputs.variant == 'optimal3-moves' && 'moves12' || 'walk3' }} --exam "$CUBES" --width "$WIDTH" --out "benchmarks/proofs/exam_${{ github.run_id }}_${VARIANT}_${CUBES/:/-}.jsonl"
       - name: Save
         if: always()
         run: |

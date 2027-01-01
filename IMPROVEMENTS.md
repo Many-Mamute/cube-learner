@@ -95,3 +95,40 @@ Compare main with reuse8 after a few runs: the estimate for random 3x3 cubes (sh
   from a copy of `optimal3` (averaged network, 312,000 separate examples; one run each, `experiments/speed/quality.py`).
 - **Change:** both variants run on ARM. `walk3.py` uses 16-bit only there, and 2 threads on x86.
 - **Not shown:** that more steps bring solutions closer to optimal. The learning-rate schedule still counts hours, not steps.
+
+
+# 1 Jan: one look scores all 12 moves (`optimal3-moves`, `cube_learner/moves12.py`)
+- **Idea (Campante):** label the 12 moves and let the network judge them from the cube itself, instead of making every move and
+  looking at 12 cubes. The labels existed already (0 to 11); the output becomes 12 numbers instead of 1.
+- **Close relatives:** Q* search ([2102.04518](https://arxiv.org/abs/2102.04518)) and FrugalCube
+  ([2612.07292](https://arxiv.org/abs/2612.07292)), which solves 84% of 3x3 cubes optimally with one look per cube. Two tricks from it
+  need no training and work with our existing networks: the cube and its inverse share one search, and a table of all
+  983,926 cubes within 6 moves of solved ends the search early.
+- **Needs its own network:** copies of `optimal3` and `optimal3-wide` learned far slower than a network from zero. They know how
+  far a cube is, not which way to turn. So it starts from zero, with `optimal3` as its teacher.
+- **What to learn** (about 1 minute each, how closely the ranking of the moves follows `optimal3`'s, 1 = exactly): the 12 scores 0.53, the
+  teacher's preferences 0.37-0.39, the move that undoes the scramble 0.31. After 25 minutes on the 12 scores: 0.73, still rising.
+- **Alone it is not accurate enough yet,** so the search uses both: it shortlists 1.5x as many moves as are kept, and `optimal3`
+  looks at those only and decides.
+- **Result,** all 100 test cubes, same machine, 16-bit maths, 25 minutes of training:
+
+| Search | Cubes kept | Avg moves | Seconds per cube |
+|---|---|---|---|
+| `optimal3`, as tested until now | 8,192 | 22.86 | 4.1 |
+| `optimal3` + inverse + table | 8,192 | 22.46 | 2.4 |
+| both networks + inverse + table | 8,192 | 22.68 | 0.9 |
+| both networks + inverse + table | 16,384 | 22.38 | 1.8 |
+| both networks + inverse + table | 24,576 | 22.24 | 2.4 |
+
+  All solved. In equal time both networks need 0.22 fewer moves than `optimal3` with the same two tricks (standard error 0.09).
+- **Very wide search,** 131,072 kept, cubes 0 to 19 (easier than average: the 31 Dec exam below averaged 21.74 over all 100):
+
+| Search | Avg moves | Above optimal, at most | Network looks per cube | Seconds per cube |
+|---|---|---|---|---|
+| early `optimal3-wide` alone (31 Dec exam) | 21.45 | 0.70 | 20.8 million | not measured |
+| both networks, `optimal3` decides | 21.45 | 0.70 | 3.5 million | 11 |
+| both networks, `optimal3-wide` decides | 21.15 | 0.40 | 3.4 million | 23 |
+
+- **Other networks are not affected:** new trainer, own branch for its model, and `optimal3`'s saved model is only read. It uses one more free
+  GitHub machine.
+- **Not shown:** whether long training lets it drop the teacher, or how it does on GitHub's ARM machines (measured on an Intel one).
