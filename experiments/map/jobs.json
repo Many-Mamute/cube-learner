@@ -1,4 +1,4 @@
 {"max":3,"jobs":[
-{"n": "keep P512", "get": "53174066210:result-0:a 53174066210:result-1:b 53174066210:result-2:c", "keep": "fold4-P512:out/p512.pt", "c": "f=$(grep -rl --include=log.txt \"loss=2\" nets | head -1); f=$(ls $(dirname $f)/*.pt | head -1); echo net $f; cp $f out/p512.pt"},
-{"n": "ways P512 96 views w4k", "get": "53174066210:result-0:a 53174066210:result-1:b 53174066210:result-2:c", "three": "optimal3", "c": "f=$(grep -rl --include=log.txt \"loss=2\" nets | head -1); f=$(ls $(dirname $f)/*.pt | head -1); echo net $f; FRAMES=96 python ways.py 4 $f P 4096 16384 15 2 20000"},
-{"n": "ways P512 96 views w16k", "get": "53174066210:result-0:a 53174066210:result-1:b 53174066210:result-2:c", "three": "optimal3", "c": "f=$(grep -rl --include=log.txt \"loss=2\" nets | head -1); f=$(ls $(dirname $f)/*.pt | head -1); echo net $f; FRAMES=96 python ways.py 4 $f P 16384 16384 15 2 20000"}]}
+{"n": "direct 4x4 learns from walk", "c": "DATA=walk python student.py 1024 75"},
+{"n": "direct 4x4 learns from mix", "c": "DATA=mix python student.py 1024 75"},
+{"n": "direct 4x4 learns from corpus", "c": "DATA=corpus python student.py 1024 75"}]}

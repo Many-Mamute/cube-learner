@@ -1,0 +1,2 @@
+- `corpus4.npz`: 5,462 public solutions of 1,043 4x4 cubes, collected from https://github.com/zoli801/cayley444-46296-solution (MIT, Copyright (c) 2026 zoli801 and contributors) and rewritten in our move names.
+- `cayley.py` can load the networks of CayleyPy (arXiv 2502.13266), weights on Zenodo record 14886876, CC BY 4.0. They are not copied here.
