@@ -46,7 +46,8 @@ jobs:
     # Paused 30 Dec (Campante: optimise the 3x3 before the 4x4). Their last legs still ask for a successor: it is skipped here.
     # Models stay on branches models-<variant>. To resume one, take it off this line and add it back to the matrix below.
     if: ${{ !contains(fromJSON('["main","mlp","mlp-improved"]'), inputs.variant) }}
-    runs-on: ubuntu-latest
+    # optimal3*: ARM machines, also free, where walk3.py trains ~3x faster (IMPROVEMENTS.md, 31 Dec)
+    runs-on: ${{ startsWith(matrix.variant, 'optimal3') && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     timeout-minutes: 355
     strategy:
       fail-fast: false
