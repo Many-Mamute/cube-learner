@@ -116,7 +116,7 @@ def test(net,n,W):
         p,k=beam(lambda x:net.run(w,x),s,W); sc+=k; L.append((len(p) if p else None,al))
     ok=[a for a,_ in L if a]; return dict(W=W,solved=len(ok),of=n,avg=np.mean(ok) if ok else None,gap=np.mean([a-b for a,b in L if a]) if ok else None,sec=time.time()-t,evals=sc)
 if __name__=='__main__':
-    tied,W,mins,th=int(sys.argv[1]),int(sys.argv[2]),float(sys.argv[3]),int(sys.argv[4]); torch.set_num_threads(th); torch.manual_seed(0)
+    tied,W,mins,th=int(sys.argv[1]),int(sys.argv[2]),float(sys.argv[3]),int(sys.argv[4]); torch.set_num_threads(th); torch.manual_seed(int(os.environ.get('SEED',0)))
     # self-check: known solutions solve the cubes under this move naming
     bad=0
     for s,o,al,sol in cubes100()[:20]:
@@ -137,5 +137,5 @@ if __name__=='__main__':
             l=((net(x[j])-y[j])**2).mean(); opt.zero_grad(); l.backward(); opt.step(); n+=1; L.append(l.item())
             with torch.no_grad(): torch._foreach_lerp_(list(avg.parameters()),list(net.parameters()),1-min(.999,n/(n+10)))
         if n%500<10: print(round(el),n,round(np.mean(L[-500:]),3),flush=True)
-    print(f'tied={tied} W={W} steps={n} loss={np.mean(L[-1000:]):.3f}',test(avg,20,1024),flush=True)
+    print(f'tied={tied} W={W} steps={n} loss={np.mean(L[-1000:]):.3f}',test(avg,int(os.environ.get('NC',20)),1024),flush=True)
     torch.save(avg.state_dict(),f'sym3_{tied}_{W}.pt')

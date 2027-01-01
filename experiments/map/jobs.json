@@ -1,10 +1,10 @@
-[{"n":"rel base","c":"python t_rel.py base 40 512"},
-{"n":"rel rel","c":"python t_rel.py rel 40 512"},
-{"n":"rel corner","c":"python t_rel.py corner 40 512"},
-{"n":"glue4 sym768","c":"python train_sym.py glue 4 8 60 30"},
-{"n":"glue4 sym1536","c":"python train_sym.py glue 4 16 60 30"},
-{"n":"direct4 sym1536","c":"python train_sym.py direct 4 16 90 55"},
-{"n":"direct4 plain1536","c":"PLAIN=1536 python train_sym.py direct 4 0 90 55"},
-{"n":"flat d16 big","c":"WID=1024 TH=4 python learn2.py 16 90"},
-{"n":"curved d16 big","c":"HYP=1 WID=1024 TH=4 python learn2.py 16 90"},
-{"n":"curved d4","c":"HYP=1 TH=4 python learn2.py 4 40"}]
+{"max":3,"jobs":[
+{"n": "hide 2x2 s0", "c": "python hidden2.py 0 8000 256"},
+{"n": "hide 2x2 s1", "c": "python hidden2.py 1 8000 256"},
+{"n": "hide 2x2 s2", "c": "python hidden2.py 2 8000 256"},
+{"n": "hide 2x2 s3", "c": "python hidden2.py 3 8000 256"},
+{"n": "hide 2x2 s4", "c": "python hidden2.py 4 8000 256"},
+{"n": "floor free256", "c": "python floor2.py free 256 24000 14 0"},
+{"n": "floor free1024", "c": "python floor2.py free 1024 24000 14 0"},
+{"n": "floor tied384", "c": "python floor2.py tied 384 24000 14 0"},
+{"n": "floor tied768", "c": "python floor2.py tied 768 24000 14 0"}]}

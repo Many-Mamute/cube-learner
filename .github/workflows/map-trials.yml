@@ -15,10 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       jobs: ${{ steps.j.outputs.jobs }}
+      max: ${{ steps.j.outputs.max }}
     steps:
       - uses: actions/checkout@v4
       - id: j
-        run: echo "jobs=$(jq -c . experiments/map/jobs.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "jobs=$(jq -c .jobs experiments/map/jobs.json)" >> "$GITHUB_OUTPUT"
+          echo "max=$(jq -c .max experiments/map/jobs.json)" >> "$GITHUB_OUTPUT"
   trial:
     needs: list
     name: ${{ matrix.job.n }}
@@ -26,7 +29,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 15
+      max-parallel: ${{ fromJSON(needs.list.outputs.max) }}   # leaves room for the training on main (20 machines in all)
       matrix:
         job: ${{ fromJSON(needs.list.outputs.jobs) }}
     steps:

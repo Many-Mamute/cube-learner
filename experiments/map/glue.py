@@ -52,7 +52,7 @@ class Glue:
         s.start=torch.cat([torch.tensor(np.array(st)),torch.zeros(24,1,dtype=torch.long)],1).to(torch.uint8)
         # glued partners. beta: wing slot -> the middle-edge sticker slot (odd N) or the other wing (even N) that belongs next to it
         s.W=[f for f in s.fam if f[0]=='W']; s.Mf=next((f for f in s.fam if f[0]=='M'),None); s.Z=[f for f in s.fam if f[0]=='Z']; s.rel=[]
-        base=s.Mf or s.W[0]
+        base=s.Mf or (s.W[0] if s.W else None)
         for f in s.W:
             if s.Mf is None and f is base:
                 b=[idx[tuple(self_m(pts[f[2]+j],k))]-f[2] for j in range(24)]; s.rel.append((f[2],f[2],torch.tensor(b)))
@@ -63,7 +63,7 @@ class Glue:
                 j0=idx[tuple(t)]; b=np.zeros(24,int)
                 for g in range(24): b[s.R24[g][f[2]]-f[2]]=s.R24[g][j0]-base[2]
                 s.rel.append((f[2],base[2],torch.tensor(b)))
-        s.cs=torch.tensor(np.concatenate([np.arange(f[2],f[2]+f[3]) for f in s.Z])); s.T=len(s.cs)+24*len(s.rel)+1
+        s.cs=torch.tensor(np.concatenate([np.arange(0)]+[np.arange(f[2],f[2]+f[3]) for f in s.Z]).astype(int)); s.T=len(s.cs)+24*len(s.rel)+1
         s.off=torch.arange(s.T)*24; s.H=torch.from_numpy(np.random.default_rng(11).integers(-2**62,2**62,(s.T*24,)))
         s.slices=(~s.outer).nonzero()[:,0]
     def enc(s,x):

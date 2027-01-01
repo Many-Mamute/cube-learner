@@ -1,0 +1,26 @@
+"""Stage 0 of the hidden-pieces test: the 2x2, where the exact truth is known for all 3,674,160 positions. Same arms as hidden.py.
+python hidden2.py seed steps width      runs the four arms one after another"""
+from floor2 import *
+import copy
+seed,steps,W=map(int,sys.argv[1:4]); K=14; torch.set_num_threads(int(os.environ.get('TH',4))); env=Env(2); X,D,N=table(env); w,best,L,seen=exact(env,N,K); R=env.R; HID=R*24+torch.arange(R); E_=env.enc(X)
+for arm in ('whole','hidden','half','fixed'):
+    torch.manual_seed(seed); net=Net(R+1,1,W); avg=copy.deepcopy(net); opt=torch.optim.Adam(net.parameters(),lr=1e-3); g=torch.Generator().manual_seed(10**6+seed); gm=torch.Generator().manual_seed(2*10**6+seed); i=0; t0=time.time(); sig=0
+    while i<steps:
+        s=torch.zeros(1000,dtype=torch.long); last=None; A=[]
+        for _ in range(K):
+            m=torch.randint(0,NM if last is None else NM-1,(1000,),generator=g)
+            if last is not None: m+=m>=env.inv[last]
+            s=N[s,m]; last=m; A.append(s)
+        s=torch.cat(A); t=torch.arange(1,K+1).repeat_interleave(1000).float(); B=len(s); sig=(sig*31+int(s.sum()))%10**9
+        on=torch.rand(B,generator=gm)<.5; vis=torch.randint(1,R,(B,1),generator=gm); h=torch.rand(B,R,generator=gm).argsort(1)>=vis
+        if arm=='fixed': h=(torch.arange(R)>=4).expand(B,R)
+        for j in torch.randperm(B,generator=g).split(2600):
+            for q in opt.param_groups: q['lr']=1e-6+(1e-3-1e-6)*(.5+.5*math.cos(math.pi*i/steps))
+            x=E_[s[j]]
+            if arm in ('hidden','fixed'): x=torch.where(h[j]&on[j][:,None],HID,x)
+            if arm=='half': k=~on[j]; j=j[k]; x=x[k]
+            l=((net(x)[:,0]+K/2-t[j])**2).mean(); opt.zero_grad(); l.backward(); torch.nn.utils.clip_grad_norm_(net.parameters(),50.); opt.step(); i+=1
+            with torch.no_grad(): torch._foreach_lerp_(list(avg.parameters()),list(net.parameters()),1-min(.999,i/(i+10)))
+            if i>=steps: break
+    with torch.inference_mode(): y=torch.cat([avg(x)[:,0] for x in E_.split(100000)]).double()+K/2
+    ex=float((w*(y-torch.nan_to_num(best))**2)[seen].sum()); print('RESULT',json.dumps(dict(stage=0,arm=arm,seed=seed,W=W,steps=i,sec=round(time.time()-t0),floor=round(L,5),above_floor=round(ex,5),same_lessons=sig,**quality(y,D,N))),flush=True)
