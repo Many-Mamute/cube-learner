@@ -121,14 +121,16 @@ Compare main with reuse8 after a few runs: the estimate for random 3x3 cubes (sh
 | both networks + inverse + table | 24,576 | 22.24 | 2.4 |
 
   All solved. In equal time both networks need 0.22 fewer moves than `optimal3` with the same two tricks (standard error 0.09).
-- **Very wide search,** 131,072 kept, cubes 0 to 19 (easier than average: the 31 Dec exam below averaged 21.74 over all 100):
+- **Very wide search,** 131,072 kept, all 100 cubes:
 
-| Search | Avg moves | Above optimal, at most | Network looks per cube | Seconds per cube |
+| Search | Avg moves | Above optimal, at most | Proven optimal | Network looks per cube |
 |---|---|---|---|---|
-| early `optimal3-wide` alone (31 Dec exam) | 21.45 | 0.70 | 20.8 million | not measured |
-| both networks, `optimal3` decides | 21.45 | 0.70 | 3.5 million | 11 |
-| both networks, `optimal3-wide` decides | 21.15 | 0.40 | 3.4 million | 23 |
+| early `optimal3-wide` alone (31 Dec exam) | 21.74 | 1.08 | 48 | 21.2 million |
+| both networks, `optimal3-wide` decides | 21.52 | 0.86 | 58 | 3.5 million |
 
+  About 23 seconds per cube (timed on cubes 0 to 19; 11 seconds with `optimal3` deciding). Six solutions reached a length already proven
+  minimal, so 84 of the 100 cubes now have a proven answer, up from 78. The goal of 0.5 is not reached. `optimal3-wide` has trained
+  since its exam, so part of the gain is its own.
 - **Other networks are not affected:** new trainer, own branch for its model, and `optimal3`'s saved model is only read. It uses one more free
   GitHub machine.
 - **Not shown:** whether long training lets it drop the teacher, or how it does on GitHub's ARM machines (measured on an Intel one).
