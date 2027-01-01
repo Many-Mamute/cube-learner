@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  actions: read     # to reuse networks saved by earlier trials
 
 jobs:
   list:
@@ -38,6 +39,20 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q torch numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - name: Fetch networks from earlier trials
+        if: matrix.job.get || matrix.job.three
+        shell: bash
+        working-directory: experiments/map
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GET: ${{ matrix.job.get }}
+          THREE: ${{ matrix.job.three }}
+        run: |
+          # get: "run:artifact:folder ..."   three: branch that holds the 3x3 network
+          mkdir -p nets
+          for g in $GET; do IFS=: read -r r a d <<< "$g"; gh run download "$r" -n "$a" -D "nets/$d"; done
+          if [ -n "$THREE" ]; then git fetch -q --depth 1 origin "models-$THREE"; git show "FETCH_HEAD:checkpoint/$THREE/weights.npz" > "nets/$THREE.npz"; fi
+          find nets -type f
       - name: Run
         shell: bash
         working-directory: experiments/map
