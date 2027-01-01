@@ -1,7 +1,8 @@
-{"max":4,"jobs":[
-{"n": "ways PQ512 96 views", "get": "53181484533:result-8:a", "three": "optimal3", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; FRAMES=96 python ways.py 4 $f PQ 4096 16384 15 2 20000"},
-{"n": "ways PQ512 96 views, public cubes", "get": "53181484533:result-8:a", "three": "optimal3", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; PUB=900 FRAMES=96 python ways.py 4 $f PQ 4096 16384 30 2 20000"},
-{"n": "keep PQ512", "get": "53181484533:result-8:a", "keep": "fold4-PQ512:out/pq512.pt", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; mkdir -p out; cp $f out/pq512.pt"},
-{"n": "partner and scan K20 s1, all four", "c": "export TH=1 OMP_NUM_THREADS=1 K=20 SEED=1; (python t_rel.py base 40 512) & (python t_rel.py rel 40 512) & (python t_rel.py scan 40 512) & (python t_rel.py all 40 512) & wait"},
-{"n": "partner and scan K20 s2, all four", "c": "export TH=1 OMP_NUM_THREADS=1 K=20 SEED=2; (python t_rel.py base 40 512) & (python t_rel.py rel 40 512) & (python t_rel.py scan 40 512) & (python t_rel.py all 40 512) & wait"},
-{"n": "partner and scan K20 s3, all four", "c": "export TH=1 OMP_NUM_THREADS=1 K=20 SEED=3; (python t_rel.py base 40 512) & (python t_rel.py rel 40 512) & (python t_rel.py scan 40 512) & (python t_rel.py all 40 512) & wait"}]}
+{"max":6,"jobs":[
+{"n": "ways 1024 96 views, public cubes", "get": "53181484533:result-4:a", "three": "optimal3", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; PUB=900 FRAMES=96 MARGIN=5 python ways.py 4 $f PQ 4096 16384 30 2 20000"},
+{"n": "ways sym768 24 starts, public cubes", "get": "53181484533:result-6:a", "three": "optimal3", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; PUB=900 ROOTS=24 MARGIN=5 python ways.py 4 $f PQ 16384 16384 30 3 20000"},
+{"n": "fold4 sym768 leg 2", "get": "53181484533:result-6:a", "keep": "fold4-sym768:out/fold4_768s.pt", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; SYM=1 INIT=$f TOTAL=470 python fold.py 4 768 300"},
+{"n": "3x3 partner and scan, 5 hours", "c": "K=22 WS='(8192,16384,65536)' python t_rel.py all 290 1024"},
+{"n": "hide pieces 3x3 s0 s1", "c": "export TH=1 OMP_NUM_THREADS=1; (python hidden.py pieces 0 30000 512) & (python hidden.py exact 0 30000 512) & (python hidden.py pieces 1 30000 512) & (python hidden.py exact 1 30000 512) & wait"},
+{"n": "hide pieces 3x3 s2 s3", "c": "export TH=1 OMP_NUM_THREADS=1; (python hidden.py pieces 2 30000 512) & (python hidden.py exact 2 30000 512) & (python hidden.py pieces 3 30000 512) & (python hidden.py exact 3 30000 512) & wait"},
+{"n": "hide pieces 3x3 s4", "c": "export TH=1 OMP_NUM_THREADS=1; (python hidden.py pieces 4 30000 512) & (python hidden.py exact 4 30000 512) & wait"}]}

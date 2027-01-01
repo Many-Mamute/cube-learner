@@ -47,3 +47,8 @@ Measure: share of all 3,674,160 positions solved optimally without search, start
 - An arm that beats `whole` in all three starts goes on to starts 3 and 4 and to the 3x3.
 - If it loses but at least halves the deficit between 8,000 and 32,000 steps, it also goes on.
 The 3x3 runs already started keep hiding places. They are finished and reported as that, and do not decide about hiding pieces.
+
+### Results and next step (1 Jan, 22:50)
+3x3, hiding places, 5 starts, by the rules at the top: `hidden` beats `whole` by 0.22 moves (95% interval 0.04 to 0.41) at width 4,096. Half of that comes from cubes that `whole` didn't solve at all. With a search of 16,384 the two are level (0.05 worse, interval -0.05 to +0.16).
+2x2, hiding pieces, 32,000 steps, 5 starts: `exact` 15.1% and `pieces` 13.4% against 17.1% for `whole`. The deficit did not halve, so by the rule above it would stop here.
+It goes on to the 3x3 anyway: hiding places lost on the 2x2 in the same way and then won on the 3x3, so the 2x2 does not predict the 3x3. Arms `pieces` and `exact` of hidden.py, starts 0 to 4, same measure and same win rule against `whole`.
