@@ -1,4 +1,5 @@
 c2.pt
 out/
+nets/
 *.pt
 __pycache__/
