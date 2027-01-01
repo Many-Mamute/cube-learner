@@ -40,6 +40,12 @@ def token_maps(env,G,kind):
             for i in range(env.S):
                 f=next(f for f in env.fam if f[2]<=i<f[2]+f[3])
                 for v in range(6 if f[0]=='Z' else 24): x[i*24+v]=sp[i]*24+(fm[v] if f[0]=='Z' else sp[f[2]+v]-f[2])
+            if env.T>env.S:       # Paired: where each wing's twin is
+                t=env.S
+                for wi,bi,b in env.rel:
+                    for j in range(24):
+                        for v in range(24): x[(t+j)*24+v]=(t+sp[wi+j]-wi)*24+sp[bi+v]-bi
+                    t+=24
         for i in np.flatnonzero(x<0): x[i]=i
         X.append(x)
     return np.array(X)

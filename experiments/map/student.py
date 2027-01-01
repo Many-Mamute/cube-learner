@@ -1,12 +1,13 @@
 """The direct network for the whole 4x4: no folding. It learns from scrambles and from short solutions, cut into every possible stretch.
 A stretch i..j of a short solution, played backwards from solved, is a position that is at most j-i moves away, with its next move known.
-python student.py W minutes     env: DATA walk|mix|corpus, SYM=1, PAIR=1 (wings know where their twin is), K, CORPUS file, INIT, TOTAL, NAME, TH, LR, WP, QW, NT
+python student.py W minutes     env: DATA walk|mix|corpus, SYM=1, PAIR=1 (wings know where their twin is),
+SURE: stretches longer than this only teach 'at most this many moves' (public solutions aren't proven optimal; stretches up to 9 moves are, see opt4.py), K, CORPUS file, INIT, TOTAL, NAME, TH, LR, WP, QW, NT
 Cubes 900-1042 of the corpus are never trained on; they measure whether the next move of a short solution is recognised at each depth."""
 from symnet import *
 from ways import Frames
 import copy
-E_=os.environ.get; W,mins=int(sys.argv[1]),float(sys.argv[2]); K=int(E_('K',45)); WP=float(E_('WP',4)); DATA=E_('DATA','mix'); SYM=int(E_('SYM',0)); seed=int(E_('SEED',0)); torch.set_num_threads(int(E_('TH',4))); torch.manual_seed(seed)
-PAIR=int(E_('PAIR',0)); env=(Paired if PAIR else Direct)(4); M=env.M; assert not(PAIR and SYM); net=SymNet(env,W//len(group(env)),2,'direct',heads=2) if SYM else Net(env.T,2*M,W,2); name=E_('NAME',f'student_{W}{"s" if SYM else ""}{"p" if PAIR else ""}_{DATA}'); os.makedirs('out',exist_ok=True); G=torch.nn.functional
+E_=os.environ.get; W,mins=int(sys.argv[1]),float(sys.argv[2]); K=int(E_('K',45)); WP=float(E_('WP',4)); DATA=E_('DATA','mix'); SURE=int(E_('SURE',99)); SYM=int(E_('SYM',0)); seed=int(E_('SEED',0)); torch.set_num_threads(int(E_('TH',4))); torch.manual_seed(seed)
+PAIR=int(E_('PAIR',0)); env=(Paired if PAIR else Direct)(4); M=env.M; net=SymNet(env,W//len(group(env)),2,'direct',heads=2) if SYM else Net(env.T,2*M,W,2); name=E_('NAME',f'student_{W}{"s" if SYM else ""}{"p" if PAIR else ""}_{DATA}{SURE if SURE<99 else ""}'); os.makedirs('out',exist_ok=True); G=torch.nn.functional
 z=np.load(E_('CORPUS','corpus4.npz')); cu,mv,ln=torch.tensor(z['cube']),torch.tensor(z['moves']).long(),torch.tensor(z['length']).long(); tr=(cu<900).nonzero()[:,0]; te=((cu>=900)&(cu<1000)).nonzero()[:,0]; fr=Frames(env); SP=torch.stack([a for a,_,_ in fr.L]); LB=torch.stack([b for _,b,_ in fr.L]); MM=torch.stack([torch.argsort(c) for _,_,c in fr.L]); S_=env.S
 def view(x,a,b,k):
     """the same positions and moves seen through symmetry k (one per row)"""
@@ -42,12 +43,12 @@ i=0; L=[]; t0=time.time(); spent=0; marks=[mins*60*f for f in (.33,.66)]; print(
 while (el:=time.time()-t0-spent)<mins*60:
     for q in opt.param_groups: q['lr']=2e-5+(lr0-2e-5)*(.5+.5*math.cos(math.pi*min(1,(done+el/60)/total)))
     B=[]
-    if DATA!='corpus': x,t,la,nx=env.walk(520 if DATA=='walk' else 260,K); B.append((x,t,env.inv[la],nx))
+    if DATA!='corpus': x,t,la,nx=env.walk(520 if DATA=='walk' else 260,K); B.append((x,t,env.inv[la],nx,torch.zeros(len(t),dtype=torch.bool)))
     if DATA!='walk':
-        x,t,a,b=stretches(23400//(1 if DATA=='corpus' else 2)//8,tr); k=torch.randint(0,len(SP),(len(x),)); nb=torch.where(b>=0,env.inv[b.clamp(min=0)],0); x2,a2,b2=view(x,a,nb,k); B.append((x2,t,a2,torch.where(b>=0,b2,-1)))
-    x,t,bk,nx=[torch.cat(q) for q in zip(*B)]; x=env.enc(x); tf=t.float()
+        x,t,a,b=stretches(23400//(1 if DATA=='corpus' else 2)//8,tr); k=torch.randint(0,len(SP),(len(x),)); nb=torch.where(b>=0,env.inv[b.clamp(min=0)],0); x2,a2,b2=view(x,a,nb,k); B.append((x2,t,a2,torch.where(b>=0,b2,-1),t>SURE))
+    x,t,bk,nx,am=[torch.cat(q) for q in zip(*B)]; x=env.enc(x); tf=t.float()
     for j in torch.randperm(len(x)).split(2600):
-        y=net(x[j]); q=y[:,:M]+K/2; hv=nx[j]>=0; l1=((q.gather(1,bk[j][:,None])[:,0]-tf[j]+1)**2).mean()/2+(((q.gather(1,nx[j].clamp(min=0)[:,None])[:,0]-tf[j]-1)**2)*hv).mean()/2; l2=G.cross_entropy(y[:,M:],bk[j]); l=l1+WP*l2
+        y=net(x[j]); q=y[:,:M]+K/2; hv=nx[j]>=0; e1=q.gather(1,bk[j][:,None])[:,0]-tf[j]+1; e2=q.gather(1,nx[j].clamp(min=0)[:,None])[:,0]-tf[j]-1; e1=torch.where(am[j],e1.clamp(min=0),e1); e2=torch.where(am[j],e2.clamp(min=0),e2); l1=(e1**2).mean()/2+((e2**2)*hv).mean()/2; l2=G.cross_entropy(y[:,M:],bk[j]); l=l1+WP*l2
         opt.zero_grad(); l.backward(); torch.nn.utils.clip_grad_norm_(net.parameters(),50.); opt.step(); i+=1; L.append((l1.item(),l2.item()))
         with torch.no_grad(): torch._foreach_lerp_(list(avg.parameters()),list(net.parameters()),1-min(.9995,(i0+i)/(i0+i+10)))
     if marks and el>marks[0]: marks.pop(0); t=time.time(); save(el); a=np.mean(L[-2000:],0); print(f'{el:.0f}s steps={i0+i} loss={a[0]:.2f}/{a[1]:.3f}',exam(),flush=True); spent+=time.time()-t

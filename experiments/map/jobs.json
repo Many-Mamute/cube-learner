@@ -1,6 +1,10 @@
-{"max":4,"jobs":[
+{"max":6,"jobs":[
+{"n": "direct 4x4 from scrambles only", "c": "DATA=walk python student.py 1024 75"},
+{"n": "direct 4x4, public long stretches as at most", "c": "DATA=mix SURE=9 python student.py 1024 75"},
+{"n": "direct 4x4, public lengths taken as exact", "c": "DATA=mix python student.py 1024 75"},
 {"n": "partner and scan s1, all four", "c": "export TH=1 OMP_NUM_THREADS=1 SEED=1; (python t_rel.py base 40 512) & (python t_rel.py rel 40 512) & (python t_rel.py scan 40 512) & (python t_rel.py all 40 512) & wait"},
 {"n": "partner and scan s2, all four", "c": "export TH=1 OMP_NUM_THREADS=1 SEED=2; (python t_rel.py base 40 512) & (python t_rel.py rel 40 512) & (python t_rel.py scan 40 512) & (python t_rel.py all 40 512) & wait"},
 {"n": "partner and scan s3, all four", "c": "export TH=1 OMP_NUM_THREADS=1 SEED=3; (python t_rel.py base 40 512) & (python t_rel.py rel 40 512) & (python t_rel.py scan 40 512) & (python t_rel.py all 40 512) & wait"},
-{"n": "direct 4x4 with twins from corpus", "c": "PAIR=1 DATA=corpus python student.py 1024 75"},
-{"n": "direct 4x4 with twins from mix", "c": "PAIR=1 DATA=mix python student.py 1024 75"}]}
+{"n": "direct 4x4, at most, twins", "c": "PAIR=1 DATA=mix SURE=9 python student.py 1024 75"},
+{"n": "direct 4x4, at most, symmetric", "c": "SYM=1 DATA=mix SURE=9 python student.py 1056 75"},
+{"n": "direct 4x4, at most, symmetric and twins", "c": "SYM=1 PAIR=1 DATA=mix SURE=9 python student.py 1056 75"}]}
