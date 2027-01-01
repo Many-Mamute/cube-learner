@@ -105,6 +105,14 @@ class Glue:
         return x0
 def self_m(q,k):
     t=q.copy(); a=next(a for a in range(3) if abs(q[a])!=k); t[a]=-t[a]; return t
+LAM=float(os.environ.get('LAM',1))
+def rate(env,net,s,cum,mode,chunk=16384):
+    """score of every next position from one pass per position. P: move probabilities added up along the path. Q: predicted distance.
+    PQ: distance minus LAM x log(chance that this is the way back), from one network with both outputs"""
+    o=torch.cat([net(env.enc(s[i:i+chunk])) for i in range(0,len(s),chunk)])
+    if mode=='P': return (cum[:,None]-o.log_softmax(1)).view(-1)
+    if mode=='PQ': return (o[:,:env.M]-LAM*o[:,env.M:].log_softmax(1)).view(-1)
+    return o.view(-1)
 @torch.inference_mode()
 def reduce_beam(env,net,x,W,slack=1,maxd=80,chunk=16384,maxhits=4000,mode='P'):
     """beam over the relative map. returns [(length, path)] of many different ways to reach 'glued' within best+slack moves.
@@ -121,8 +129,7 @@ def reduce_beam(env,net,x,W,slack=1,maxd=80,chunk=16384,maxhits=4000,mode='P'):
             ix=first[ok]; v=torch.cat([net(env.enc(c[ix[i:i+chunk]]))[:,0] for i in range(0,len(ix),chunk)]); sc+=len(ix)
             if len(ix)>W: ix=ix[v.topk(W,largest=False).indices]
             par.append(ix); s=c[ix]; hp.append(h[ix]); continue
-        q=torch.cat([net(env.enc(s[i:i+chunk])) for i in range(0,len(s),chunk)]); sc+=len(s)
-        q=(cum[:,None]-q.log_softmax(1)).view(-1) if mode=='P' else q.view(-1); n=min(len(q),3*W); ix=q.topk(n,largest=False).indices
+        q=rate(env,net,s,cum,mode,chunk); sc+=len(s); n=min(len(q),3*W); ix=q.topk(n,largest=False).indices
         c=env.step(s[ix//env.M],ix%env.M); h=env.hash(c); u,inv=torch.unique(h,return_inverse=True); first=torch.full((len(u),),n).scatter_reduce(0,inv,torch.arange(n),'amin')
         ok=torch.zeros(n,dtype=torch.bool); ok[first]=True
         for p in hp[-2:]: ok&=~torch.isin(h,p)

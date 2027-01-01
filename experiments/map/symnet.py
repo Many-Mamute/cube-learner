@@ -44,19 +44,19 @@ def token_maps(env,G,kind):
         X.append(x)
     return np.array(X)
 class SymNet(torch.nn.Module):
-    def __init__(s,env,C,blocks=2,kind='glue',out='Q'):
+    def __init__(s,env,C,blocks=2,kind='glue',out='Q',heads=1):
         super().__init__(); G=group(env); X=token_maps(env,G,kind); MM=np.array([g[2] for g in G]); n=s.n=len(G); s.C=C; s.W=W=C*n; s.L=2*blocks; s.out=out
         key={(x.tobytes(),m.tobytes()):i for i,(x,m) in enumerate(zip(X,MM))}; assert len(key)==n
         mul=np.array([[key[(X[a][X[b]].tobytes(),MM[a][MM[b]].tobytes())] for b in range(n)] for a in range(n)]); e=key[(np.arange(X.shape[1]).tobytes(),np.arange(env.M).tobytes())]
         gi=np.array([int(np.flatnonzero(mul[a]==e)[0]) for a in range(n)]); V=X.shape[1]; P=torch.nn.Parameter; s.V=V
-        s.register_buffer('ix',torch.tensor(X[gi]).reshape(-1),persistent=False); s.register_buffer('ik',torch.tensor(mul[gi]).reshape(-1),persistent=False); s.register_buffer('im',torch.tensor(MM[gi]).reshape(-1),persistent=False)
-        s.X,s.MM=X,MM
+        s.register_buffer('ix',torch.tensor(X[gi]).reshape(-1),persistent=False); s.register_buffer('ik',torch.tensor(mul[gi]).reshape(-1),persistent=False); s.register_buffer('im',torch.tensor(np.concatenate([MM[gi]+env.M*q for q in range(heads)],1)).reshape(-1),persistent=False)
+        s.X,s.MM=X,MM; s.heads=heads
         s.e=P(torch.randn(C,V)*env.T**-.5); s.k=torch.nn.ParameterList([P((torch.rand(C,C,n)*2-1)*W**-.5) for _ in range(s.L)]); s.b=P(torch.zeros(s.L+1,C)); s.M=env.M
-        s.o=P(torch.zeros(C,env.M if out=='Q' else 1)); s.c=P(torch.zeros(1))
+        s.o=P(torch.zeros(C,env.M*heads if out=='Q' else 1)); s.c=P(torch.zeros(1))
     def build(s):
         n,C,W=s.n,s.C,s.W; E=s.e.index_select(1,s.ix).view(W,s.V).T
         Ks=[k.index_select(2,s.ik).view(C,C,n,n).permute(0,2,1,3).reshape(W,W) for k in s.k]; b=s.b.repeat_interleave(n,1)
-        O=s.o.index_select(1,s.im).view(W,s.M).T if s.out=='Q' else s.o.repeat_interleave(n,0).T
+        O=s.o.index_select(1,s.im).view(W,s.M*s.heads).T if s.out=='Q' else s.o.repeat_interleave(n,0).T
         return E.contiguous(),Ks,b,O.contiguous(),s.c
     def forward(s,x,w=None):
         E,Ks,b,O,c=w or s.w or s.build(); F=torch.nn.functional; h=torch.relu(F.embedding_bag(x,E,mode='sum')+b[0])

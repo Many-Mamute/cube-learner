@@ -11,8 +11,7 @@ def dag(env,net,x,W,slack=2,maxd=70,chunk=16384,mode='P',cand=4):
         if mode=='V':
             c=env.children(s); h=env.hash(c); ix=torch.arange(len(h)); q=None
         else:
-            q=torch.cat([net(env.enc(s[i:i+chunk])) for i in range(0,len(s),chunk)]); sc+=len(s)
-            q=(cum[:,None]-q.log_softmax(1)).view(-1) if mode=='P' else q.view(-1); n=min(len(q),cand*W); ix=q.topk(n,largest=False).indices
+            q=rate(env,net,s,cum,mode,chunk); sc+=len(s); n=min(len(q),cand*W); ix=q.topk(n,largest=False).indices
             c=env.step(s[ix//env.M],ix%env.M); h=env.hash(c)
         n=len(ix); u,inv=torch.unique(h,return_inverse=True); first=torch.full((len(u),),n).scatter_reduce(0,inv,torch.arange(n),'amin'); ok=torch.ones(len(u),dtype=torch.bool)
         for p in hp[-2:]: ok&=~torch.isin(u,p)
@@ -60,7 +59,11 @@ def solve(S_,x,W1,W3,slack=2,B=100000,top=None,mode='P',net=None):
     j=int(k[b[1]]); m,g,_=P[int(src[j])]; l=int(loc[j]); mv=m[l].tolist()+S_.back(int(g[l]),b[2])
     return dict(total=b[0],fold=m.shape[1],folds=info,guess=round(float(v.min()),1),moves=mv,sec=(round(t1,1),round(time.time()-t-t1,1)))
 def load(N,f,mode):
-    e=Glue(N); w=torch.load(f); net=Net(e.T,1 if mode=='V' else e.M,w['b'].shape[0],sum(k.endswith('weight') and k.startswith('l.') for k in w)//2); net.load_state_dict(w); return net
+    e=Glue(N); w=torch.load(f); w=w.get('avg',w)
+    if 'e' in w and w['e'].shape[0]<w['e'].shape[1] and w['b'].dim()==2:      # symmetric network
+        from symnet import SymNet
+        net=SymNet(e,w['e'].shape[0],sum(k.startswith('k.') for k in w)//2,'glue',heads=w['o'].shape[1]//e.M); net.load_state_dict(w); return net.freeze()
+    net=Net(e.T,w['o.weight'].shape[0],w['b'].shape[0],sum(k.endswith('weight') and k.startswith('l.') for k in w)//2); net.load_state_dict(w); return net
 if __name__=='__main__':
     N,f,mode=int(sys.argv[1]),sys.argv[2],sys.argv[3]; W1,W3,n,sl,B=map(int,sys.argv[4:9]); torch.set_num_threads(int(os.environ.get('TH',4))); torch.manual_seed(0)
     net=load(N,f,mode); S=Solver(N,net,Three(os.environ.get('NET3','nets/optimal3.npz'))); S.e.atlas(int(os.environ.get('ATLAS',1000000))); print('exact zones: fold',S.e.ar,'3x3',S.t.ar,flush=True); tot=[]
