@@ -1,6 +1,7 @@
 """Fold in as many ways as possible. The search keeps one copy of each map point, but remembers EVERY route into it, so a few thousand
 points hold up to billions of different folds. Each fold leaves a different 3x3; the 3x3 network picks the promising ones."""
 from solve import *
+import collections
 @torch.inference_mode()
 def dag(env,net,x,W,slack=2,maxd=70,chunk=16384,mode='P',cand=4):
     s=x[None]; cum=torch.zeros(1); hp=[env.hash(s)]; lay=[]; S=[s]; ent=[]; sc=0; first_d=None; cnt=[torch.ones(1,dtype=torch.float64)]
@@ -42,22 +43,43 @@ def sample(env,lay,cnt,S,d,nodes,B):
     z=nodes[z]
     for k in range(d-1,-1,-1): z,m=pick(z,lay[k],cnt[k],len(cnt[k+1])); mv.append(m)
     return torch.stack(mv[::-1],1),tot
+class Frames:
+    """the same cube seen through every symmetry of the puzzle (48 turns/mirrors, x2 inside-out): a network that isn't symmetric finds different folds in each"""
+    def __init__(s,env):
+        from symnet import group
+        s.L=[]; fam=env.fam
+        for sp,fm,mm in group(env):
+            lab=np.zeros((env.S,24),int)
+            for f in fam:
+                for i in range(f[2],f[2]+f[3]): lab[i]=(list(fm)+[0]*18) if f[0]=='Z' else sp[f[2]:f[2]+24]-f[2]
+            s.L.append((torch.tensor(sp),torch.tensor(lab).to(torch.uint8),torch.argsort(torch.tensor(mm))))
+    def go(s,x,k):
+        sp,lab,_=s.L[k]; y=x.clone(); y[sp]=lab[torch.arange(len(sp)),x[:-1].long()]; return y
+    def back(s,m,k): return s.L[k][2][m]
 @torch.inference_mode()
-def solve(S_,x,W1,W3,slack=2,B=100000,top=None,mode='P',net=None):
-    e=S_.e; t=time.time(); lay,cnt,St,ent,sc=dag(e,net or S_.net,x,W1,slack,mode=mode)
-    if not ent: return None
-    X=[];P=[];O=[];info=[]
-    for d,nodes in ent:
-        m,tot=sample(e,lay,cnt,St,d,nodes,B); y=x[None].expand(len(m),-1)
+def solve(S_,x,W1,W3,slack=2,B=100000,top=None,mode='P',net=None,frames=(0,),margin=3):
+    """frames: which symmetric views to fold from. Folds longer than the best one + margin are dropped."""
+    e=S_.e; t=time.time(); F_=S_.frames; got=[]
+    for k in frames:
+        z=F_.go(x,k) if k else x; lay,cnt,St,ent,sc=dag(e,net or S_.net,z,W1,slack,mode=mode)
+        for d,nodes in ent: m,tot=sample(e,lay,cnt,St,d,nodes,B); got.append((F_.back(m,k) if k else m,tot))
+        del lay,cnt,St
+    if not got: return None
+    best=min(m.shape[1] for m,_ in got); X=[];P=[];O=[];Y_=[]; n=collections.Counter()
+    for m,tot in got:
+        if m.shape[1]>best+margin: continue
+        y=x[None].expand(len(m),-1)
         for k in range(m.shape[1]): y=e.step(y,m[:,k])
         v=torch.randint(0,2**62,(e.S,),generator=torch.Generator().manual_seed(1)); key=(y[:,:-1].long()*v).sum(1); _,inv=torch.unique(key,return_inverse=True); f=torch.full((int(inv.max())+1,),len(y)).scatter_reduce(0,inv,torch.arange(len(y)),'amin')
-        y,m=y[f],m[f]; Y,g,ok=S_.to3(y); i=ok.nonzero()[:,0]; X.append(Y[i]); O.append(torch.full((len(i),),m.shape[1])); P+=[(m,g,i)]; info.append((m.shape[1],f'{tot:.1e}',len(i)))
+        y,m=y[f],m[f]; Y,g,ok=S_.to3(y); i=ok.nonzero()[:,0]; n[m.shape[1]]+=len(i)
+        if len(i): X.append(Y[i]); O.append(torch.full((len(i),),m.shape[1])); P.append((m,g,i))
+    if not X: return None
     t1=time.time()-t; X=torch.cat(X); O=torch.cat(O); src=torch.cat([torch.full((len(i),),k) for k,(_,_,i) in enumerate(P)]); loc=torch.cat([i for _,_,i in P])
     v=S_.t.val(X)+O; k=v.topk(min(len(v),top or 4*W3),largest=False).indices
     b,sc3=S_.t.beam(X[k],O[k],W3)
     if b[1] is None: return None
     j=int(k[b[1]]); m,g,_=P[int(src[j])]; l=int(loc[j]); mv=m[l].tolist()+S_.back(int(g[l]),b[2])
-    return dict(total=b[0],fold=m.shape[1],folds=info,guess=round(float(v.min()),1),moves=mv,sec=(round(t1,1),round(time.time()-t-t1,1)))
+    return dict(total=b[0],fold=m.shape[1],shortest=best,folds=dict(sorted(n.items())),guess=round(float(v.min()),1),moves=mv,sec=(round(t1,1),round(time.time()-t-t1,1)))
 def load(N,f,mode):
     e=Glue(N); w=torch.load(f); w=w.get('avg',w)
     if 'e' in w and w['e'].shape[0]<w['e'].shape[1] and w['b'].dim()==2:      # symmetric network
@@ -66,10 +88,10 @@ def load(N,f,mode):
     net=Net(e.T,w['o.weight'].shape[0],w['b'].shape[0],sum(k.endswith('weight') and k.startswith('l.') for k in w)//2); net.load_state_dict(w); return net
 if __name__=='__main__':
     N,f,mode=int(sys.argv[1]),sys.argv[2],sys.argv[3]; W1,W3,n,sl,B=map(int,sys.argv[4:9]); torch.set_num_threads(int(os.environ.get('TH',4))); torch.manual_seed(0)
-    net=load(N,f,mode); S=Solver(N,net,Three(os.environ.get('NET3','nets/optimal3.npz'))); S.e.atlas(int(os.environ.get('ATLAS',1000000))); print('exact zones: fold',S.e.ar,'3x3',S.t.ar,flush=True); tot=[]
+    net=load(N,f,mode); S=Solver(N,net,Three(os.environ.get('NET3','nets/optimal3.npz'))); S.frames=Frames(S.e); NF=int(os.environ.get('FRAMES',1)); fr=list(range(len(S.frames.L)))[::max(1,len(S.frames.L)//NF)][:NF]; S.e.atlas(int(os.environ.get('ATLAS',1000000))); print('exact zones: fold',S.e.ar,'3x3',S.t.ar,flush=True); tot=[]
     L=int(os.environ.get('LEN',0)) or None
     for i,x in enumerate(S.e.scramble(n,seed=int(os.environ.get('SCR',5)),L=L)):
-        r=solve(S,x,W1,W3,sl,B,mode=mode)
+        r=solve(S,x,W1,W3,sl,B,mode=mode,frames=fr)
         if r: assert S.check(x,r['moves']) and len(r['moves'])==r['total']; tot.append(r['total']); print(i,{k:v for k,v in r.items() if k!='moves'},flush=True)
         else: print(i,'not solved',flush=True)
-    print(f'N={N} {mode} W1={W1} W3={W3} slack={sl} B={B}: solved {len(tot)}/{n} average {np.mean(tot) if tot else None} quarter turns of single layers')
+    print(f'N={N} {mode} W1={W1} W3={W3} slack={sl} B={B} views={NF}: solved {len(tot)}/{n} average {np.mean(tot) if tot else None} quarter turns of single layers')

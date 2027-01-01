@@ -1,16 +1,4 @@
-{"max":12,"jobs":[
-{"n": "hide 3x3 s1, all four", "c": "export TH=1 OMP_NUM_THREADS=1; (python hidden.py hidden 1 30000 512) & (python hidden.py whole 1 30000 512) & (python hidden.py half 1 30000 512) & (python hidden.py fixed 1 30000 512) & wait"},
-{"n": "hide 3x3 s2, all four", "c": "export TH=1 OMP_NUM_THREADS=1; (python hidden.py hidden 2 30000 512) & (python hidden.py whole 2 30000 512) & (python hidden.py half 2 30000 512) & (python hidden.py fixed 2 30000 512) & wait"},
-{"n": "hide 3x3 s3, all four", "c": "export TH=1 OMP_NUM_THREADS=1; (python hidden.py hidden 3 30000 512) & (python hidden.py whole 3 30000 512) & (python hidden.py half 3 30000 512) & (python hidden.py fixed 3 30000 512) & wait"},
-{"n": "hide 3x3 s4, all four", "c": "export TH=1 OMP_NUM_THREADS=1; (python hidden.py hidden 4 30000 512) & (python hidden.py whole 4 30000 512) & (python hidden.py half 4 30000 512) & (python hidden.py fixed 4 30000 512) & wait"},
-{"n": "fold4 1024", "c": "NAME=fold4_1024 python fold.py 4 1024 170"},
-{"n": "fold4 1024 K22", "c": "K=22 NAME=fold4_1024_K22 python fold.py 4 1024 170"},
-{"n": "fold4 sym768", "c": "SYM=1 python fold.py 4 768 170"},
-{"n": "fold4 sym1536", "c": "SYM=1 python fold.py 4 1536 170"},
-{"n": "fold4 512 50min", "c": "K=30 python fold.py 4 512 50"},
-{"n": "fold5 1024", "c": "K=45 NT=6 python fold.py 5 1024 170"},
-{"n": "scramble length s0", "c": "export TH=1 OMP_NUM_THREADS=1; (K=20 python hidden.py whole 0 30000 512) & (K=22 python hidden.py whole 0 30000 512) & (FOCUS=9-18 python hidden.py whole 0 30000 512) & (K=22 FOCUS=9-18 python hidden.py whole 0 30000 512) & wait"},
-{"n": "scramble length s1", "c": "export TH=1 OMP_NUM_THREADS=1; (K=20 python hidden.py whole 1 30000 512) & (K=22 python hidden.py whole 1 30000 512) & (FOCUS=9-18 python hidden.py whole 1 30000 512) & (K=22 FOCUS=9-18 python hidden.py whole 1 30000 512) & wait"},
-{"n": "symmetry repeat s12", "c": "export TH=1 OMP_NUM_THREADS=1; (SEED=1 NC=100 python sym3.py 1 768 110 1) & (SEED=1 NC=100 python sym3.py 0 512 110 1) & (SEED=2 NC=100 python sym3.py 1 768 110 1) & (SEED=2 NC=100 python sym3.py 0 512 110 1) & wait"},
-{"n": "symmetry repeat s34", "c": "export TH=1 OMP_NUM_THREADS=1; (SEED=3 NC=100 python sym3.py 1 768 110 1) & (SEED=3 NC=100 python sym3.py 0 512 110 1) & (SEED=4 NC=100 python sym3.py 1 768 110 1) & (SEED=4 NC=100 python sym3.py 0 512 110 1) & wait"},
-{"n": "hide 2x2 4x longer", "c": "export TH=1 OMP_NUM_THREADS=1; python -c \"from floor2 import *; table(Env(2))\"; (python hidden2.py 0 32000 256) & (python hidden2.py 1 32000 256) & (python hidden2.py 2 32000 256) & (python hidden2.py 3 32000 256) & wait"}]}
+{"max":3,"jobs":[
+{"n": "keep P512", "get": "53174066210:result-0:a 53174066210:result-1:b 53174066210:result-2:c", "keep": "fold4-P512:out/p512.pt", "c": "f=$(grep -rl --include=log.txt \"loss=2\" nets | head -1); f=$(ls $(dirname $f)/*.pt | head -1); echo net $f; cp $f out/p512.pt"},
+{"n": "ways P512 96 views w4k", "get": "53174066210:result-0:a 53174066210:result-1:b 53174066210:result-2:c", "three": "optimal3", "c": "f=$(grep -rl --include=log.txt \"loss=2\" nets | head -1); f=$(ls $(dirname $f)/*.pt | head -1); echo net $f; FRAMES=96 python ways.py 4 $f P 4096 16384 15 2 20000"},
+{"n": "ways P512 96 views w16k", "get": "53174066210:result-0:a 53174066210:result-1:b 53174066210:result-2:c", "three": "optimal3", "c": "f=$(grep -rl --include=log.txt \"loss=2\" nets | head -1); f=$(ls $(dirname $f)/*.pt | head -1); echo net $f; FRAMES=96 python ways.py 4 $f P 16384 16384 15 2 20000"}]}
