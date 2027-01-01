@@ -7,7 +7,7 @@ All arms of one seed share the same starting weights, the same scrambles in the 
   fixed   the same dose as `hidden`, but always the same pieces hidden: the edges (does variety matter?)"""
 from uni import *
 import copy
-arm,seed,steps,W=sys.argv[1],*map(int,sys.argv[2:5]); torch.set_num_threads(int(os.environ.get('TH',4))); K=26; FAIL=40
+arm,seed,steps,W=sys.argv[1],*map(int,sys.argv[2:5]); torch.set_num_threads(int(os.environ.get('TH',4))); K=int(os.environ.get('K',26)); FAIL=40; FOCUS=os.environ.get('FOCUS')          # K, FOCUS: side question on scramble lengths, not used by the hidden-pieces test
 env=Env(3,outer=True); R=env.R; HID=R*24+torch.arange(R); edges=torch.tensor([f=='M' for f in env.reffam]); assert edges.sum()==12,env.reffam
 def lesson_mask(B,g):
     """which lessons hide pieces, and which pieces each of them hides"""
@@ -30,12 +30,13 @@ def score(W2,cubes,best=None):
     return L
 def report(i,full):
     with torch.inference_mode(): a,b=[float(np.mean([float(loss(avg,x[j],vt[j],env.inv[vl][j],vn[j])) for j in torch.arange(len(x)).split(13000)])) for x in (ve,vm)]
-    L=score(4096,test); r=dict(arm=arm,seed=seed,W=W,steps=i,of=steps,sec=round(time.time()-t0),err_whole=round(a,4),err_hidden=round(b,4),avg4096=float(np.mean(L)),unsolved=L.count(FAIL),lengths=L)
+    L=score(4096,test); r=dict(arm=arm+(f' K{K}' if K!=26 else '')+(f' focus{FOCUS}' if FOCUS else ''),seed=seed,W=W,steps=i,of=steps,sec=round(time.time()-t0),err_whole=round(a,4),err_hidden=round(b,4),avg4096=float(np.mean(L)),unsolved=L.count(FAIL),lengths=L)
     if full: M=score(16384,known); r|=dict(known16384=float(np.mean(M)),gap=float(np.mean(np.array(M)-np.array(opt_,float))),known=M)
     print('RESULT',json.dumps(r),flush=True)
 env.atlas(1000000); t0=time.time(); i=0; marks={steps//4,steps//2}
 while i<steps:
     x,t,la,nx=env.walk(1000,K); x=env.enc(x); t=t.float(); bk=env.inv[la]; on,h=lesson_mask(len(x),gm)
+    if FOCUS: lo,hi=map(int,FOCUS.split('-')); kp=((t>=lo)&(t<=hi))|(torch.rand(len(t))<.25); x,t,bk,nx,on,h=x[kp],t[kp],bk[kp],nx[kp],on[kp],h[kp]
     for j in torch.randperm(len(x)).split(2600):
         for q in opt.param_groups: q['lr']=2e-5+(1e-3-2e-5)*(.5+.5*math.cos(math.pi*i/steps))
         xb=x[j]

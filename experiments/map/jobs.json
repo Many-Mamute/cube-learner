@@ -1,10 +1,5 @@
 {"max":3,"jobs":[
-{"n": "hide 2x2 s0", "c": "python hidden2.py 0 8000 256"},
-{"n": "hide 2x2 s1", "c": "python hidden2.py 1 8000 256"},
-{"n": "hide 2x2 s2", "c": "python hidden2.py 2 8000 256"},
-{"n": "hide 2x2 s3", "c": "python hidden2.py 3 8000 256"},
-{"n": "hide 2x2 s4", "c": "python hidden2.py 4 8000 256"},
-{"n": "floor free256", "c": "python floor2.py free 256 24000 14 0"},
-{"n": "floor free1024", "c": "python floor2.py free 1024 24000 14 0"},
-{"n": "floor tied384", "c": "python floor2.py tied 384 24000 14 0"},
-{"n": "floor tied768", "c": "python floor2.py tied 768 24000 14 0"}]}
+{"n": "hide 3x3 hidden s0", "c": "python hidden.py hidden 0 30000 512"},
+{"n": "hide 3x3 whole s0", "c": "python hidden.py whole 0 30000 512"},
+{"n": "hide 3x3 half s0", "c": "python hidden.py half 0 30000 512"},
+{"n": "hide 3x3 fixed s0", "c": "python hidden.py fixed 0 30000 512"}]}
