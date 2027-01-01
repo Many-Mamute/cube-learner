@@ -1,6 +1,6 @@
 # Cube learner progress: variant `optimal3-wide`
 
-Updated 2027-01-01 02:19 UTC · run 11 · 379,380 training steps · 986 million examples · 36.7 h of training
+Updated 2027-01-01 02:29 UTC · run 11 · 380,910 training steps · 990 million examples · 36.8 h of training
 
 **3x3 only, aiming for optimal solutions.** Moves are quarter turns of the outer faces (a half turn counts as 2). There is no depth curriculum: every batch mixes walks of 1 to 26 moves, so the depth never changes.
 
@@ -27,6 +27,8 @@ The loss cannot reach 0: the same cube can come from walks of different lengths.
 
 | When (UTC) | Size | Loss | Steps/min | Learning rate | Est. for a random cube |
 |---|---|---|---|---|---|
+| 01-01 02:25 | 3x3 | 9.012 | 152 | 6.9e-04 | 20.9 |
+| 01-01 02:20 | 3x3 | 8.999 | 156 | 6.9e-04 | 20.9 |
 | 01-01 02:15 | 3x3 | 9.009 | 156 | 6.9e-04 | 20.9 |
 | 01-01 02:10 | 3x3 | 8.994 | 153 | 6.9e-04 | 20.9 |
 | 01-01 02:05 | 3x3 | 9.006 | 151 | 6.9e-04 | 20.9 |
@@ -40,5 +42,3 @@ The loss cannot reach 0: the same cube can come from walks of different lengths.
 | 01-01 01:25 | 3x3 | 8.980 | 156 | 7.0e-04 | 20.9 |
 | 01-01 01:20 | 3x3 | 8.986 | 155 | 7.0e-04 | 20.9 |
 | 01-01 01:15 | 3x3 | 8.993 | 152 | 7.0e-04 | 20.9 |
-| 01-01 01:09 | 3x3 | 9.006 | 151 | 7.0e-04 | 20.9 |
-| 01-01 01:04 | 3x3 | 8.989 | 148 | 7.1e-04 | 20.9 |
