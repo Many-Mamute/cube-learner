@@ -43,10 +43,10 @@
 },
 {
 "scramble": "B L R R L' F B' D L U R' L R' B' L R' F' D' F B' L' R U D' U' D U D' F' L' F' R L R' U R' D' R' U' L' D' U' D F B' U' D D F' F' B F' U' L R' L D B' B' F B' R' L F R L' D R U' D B F' D U' L' R F' B F' B U D' R' B' F L R' D L' R B F' B' F B L' D U' U' R' L D' B' R' R' F' B F B' R' B R U' U' D U D' U' U' D U",
-"optimal": null,
+"optimal": 21,
 "at_least": 21,
-"best": 23,
-"solution": "B' L D' B B L U U F R' D' B U L' U' R' B' L' B R D' B' D"
+"best": 21,
+"solution": "B D' F' U' L L U L L B R' B' R B' B' R B' U U R U'"
 },
 {
 "scramble": "R U D' R L' F U D' U' R R F B' B' R' B L F B' F' B L F' B R F B' L R F L F B' R' L' R D' U' D B' L D' U' D B R R L' B' B' D L R L' U B B R B' L L D' F' U' B D U' L R' L R' R' L B' F R L R' L' R U' F L' R F' U D' D' B L B' U R' F B' U' D R B F' D B' D F",
@@ -148,10 +148,10 @@
 },
 {
 "scramble": "D' R' U D' L D' L' R B D' R F' D' L' R F' L D U' D F' B R B' L L D' F L D' R L' F R' F' B F' B F' B D' F' D L' R' L F' R B U' D L B' F L L B' F U D' R L' B U' U' D U D' U' D F' R' B' F R' B U' D L D' B' U F U' R' L' R F' L R' D' B' U B F' D' U D' R D' B U B' U'",
-"optimal": null,
+"optimal": 22,
 "at_least": 22,
-"best": 24,
-"solution": "D U L' F' L D' L D' U' L' U L U L' F D B' L' D' R' D' R F' D'"
+"best": 22,
+"solution": "F' U F R' L D' L' D' R F D L' L' U B' F' U' L D F' D B'"
 },
 {
 "scramble": "D' D' F F F R' L D' F B' F B' F F B' B' D' B F' B U' R R F L' D R U D' R' L' U D' B' F' B L' R D R U B' F B' F F B' F B F' U' F L R' L' R F' L L R' D F D L R' D' F B' L U D' D' D' R F' B' F R' R' R' F' U D U D' F R' B U' R' U L' U' U' D' U' F' B L R' B' B' F F B U F' L' U' B L U",
@@ -204,10 +204,10 @@
 },
 {
 "scramble": "U D' F' L D U' D F' D' R' D' U' R L' R' L B' L F R U D' D' U' L' B F' R L' L' F' U' D U' L U' F U' D U D' F B' F B' B' D' U D' L D' R F' L' U D' R L F U' L R' D' B' R U' D R L' D' B U R' L' R L' U D' F' F' U' D U' B F B' F' U R R F U' D R L' U' R' L F' U D' R L' R L' U' D B' R U' D",
-"optimal": null,
+"optimal": 21,
 "at_least": 21,
-"best": 23,
-"solution": "D R' F' B R' F U' R F' D' L D R' D' F D' R' B' D' B D R' L"
+"best": 21,
+"solution": "B' L' B U F' D R' L B' R' L' B L' L' D' F D' U B' U B"
 },
 {
 "scramble": "D' L' R L' L' F R L' F' B U' R' R' B' R U F L F B' R' L F B' R L' U' D B F' B F' B F' D' R D' R L' L' D B F' U' R' D F' R' L' R F' L' R B' F B' F F L R' D L R' U R F U' B F' L' R L' R B F' U' B' F B' D F' B R F F B' U D' B' F' B L' R R L L B' F' B' F B F' L R' D' U D' B' F L R U L U D' L R' D U L' R L R' B'",
@@ -274,10 +274,10 @@
 },
 {
 "scramble": "B F' B L' B' R' D L' D' U' D B' F L R' F' B' U F L' B U' D L' F' D U' L' R B F' L' D L' R B U D' U' R L' R F' L' D L U B R' L U' D L D L B R' D U U B U D' U L' U D' U B F F B' F U' D R U D' U' R L' F' U' D D R' L' R U' D U' D' F B' F' U D' U' D F B' R F' B R' L B D L D' U'",
-"optimal": null,
+"optimal": 21,
 "at_least": 21,
-"best": 23,
-"solution": "L' F R' D R B U' U' L' R' F' R U F B L' U' L B' R' F R L"
+"best": 21,
+"solution": "F' B' U R' U' L U' D' R U F U F U B' B' R U R' F' L'"
 },
 {
 "scramble": "R F R' L F D L U D' U R' L' F D U' U' D' L' U' F' B D' R U' D R F D' F L R' L R' U B U' B F' U' D D U B' F L' R L' R L' R D' B' R U' D U L B R' B' L' U' D B' L R' F D L R' B U D' B' F' L R' D' R' R' F U' L' R F' U' L B R L' U B' L' R L' F D' B' B' R' F D B' U' D F U R'",
@@ -344,10 +344,10 @@
 },
 {
 "scramble": "U' D L' F' R' L B D' B' U D' U D D F L' U' B F' D' R' B R D' F' R L' F B' F R U' D D B' L F R L' L' R' L B U F B' F B' F' D L D' R' F U' R U D' F B' R' L' R L' D' F' R' L U' D U' D L R' B L R' F U D U' L U B F' B' B' U D' R F B' R B F' U' U' L' B F' B' L' R B' F R' B D L' R B' F D' U' D F B'",
-"optimal": null,
+"optimal": 21,
 "at_least": 21,
-"best": 23,
-"solution": "U R U L' U B R F' D R' L' B' L R' D R B' F D' B D L' D'"
+"best": 21,
+"solution": "U' D L D' B' D' F L U L L D B D' U' B' D D F' B' B'"
 },
 {
 "scramble": "B U L' R F B' L' R U' U' R L' B F' L R' L U D' F F B' L' U' D L R' F' L' R' L U B' F' D' L B' U D' R U' D' F U U D R' D' L R' L' R L' R F' R' U D' R L' F' L' R' L U' D U' B' F F B D D U' D' F D U L' L' R R D' U' D F F U' B R L' U' L B F' U' L L F' B U F U' D F R D U' D L' U' D F U' D L' R",
@@ -596,10 +596,10 @@
 },
 {
 "scramble": "D F B' U F' B D F B' F' B L R' B B L' F B' D R B' U' D R L' D L' R L' F' B D' B' U' D B' F R B' F L' U' D U' B F' B R' L' R U D' L' D R' U D' R U D' F' R' U' R' L F B F' U' D F' B F' U D' B F' L R B F' D' D' B' F D' B L R' U' D U D' B' U' D U' D D R' U' B' R' L U' F' B F' U D' R L' D R L' F' B F' B L' B U' B B L U' D",
-"optimal": null,
+"optimal": 21,
 "at_least": 21,
-"best": 23,
-"solution": "R' L D' B' R' F U' F L B' U' L' B U' B L F' L D F L' U' D'"
+"best": 21,
+"solution": "R' B' L F U B' U F' U' F' D L' U D' U L R D B' R L"
 },
 {
 "scramble": "L' R L' D' U' D F' L' U' L R' F' D' B F' L U' D L R' F B' L R' U R' U D' U' D R D' D' L' F' D' B' F L' R L R' U' D R L U D' B L' R L' R F R L U R' U' D F' L R' U' B' R U D' U' D U' D U' D B R' R' D R' R' L' L' B F' R' L U D' U F' B L' R U' D U D' L' R R U L U' D B B D' L' U U D' B' F R L' U R L' L' B",

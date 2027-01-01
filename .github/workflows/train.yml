@@ -11,7 +11,7 @@ on:
       variant:
         description: Which variant to train
         type: choice
-        options: [all, main, reuse8, mlp, mlp-improved, mlp-centres, optimal3, optimal3-wide]
+        options: [all, main, reuse8, mlp, mlp-improved, mlp-centres, optimal3, optimal3-wide, optimal3-moves]
         default: all
 
 permissions:
@@ -28,6 +28,7 @@ env:
   #   mlp-centres: mlp plus interchangeable same-coloured centres (IMPROVEMENTS.md, 28 Dec); started 28 Dec from zero
   #   optimal3, optimal3-wide: 3x3 only, aiming for optimal solutions (cube_learner/walk3.py); started 30 Dec from zero.
   #           Same method, 1.3 and 4.7 million weights. No depth curriculum: their depth never changes, which is normal.
+  #   optimal3-moves: one look scores all 12 moves (cube_learner/moves12.py); learns from optimal3's saved model, which it only reads
   #   big:    paused 27 Dec (slowest variant). Model kept on branch models-big; to resume, add it back to the two lists
   SETTINGS: |
     {
@@ -38,7 +39,8 @@ env:
       "mlp-improved": {"d_model": 96, "layers": 3, "reuse": 4, "arch": "mlp", "improved": "1"},
       "mlp-centres": {"d_model": 96, "layers": 3, "reuse": 4, "arch": "mlp", "same_centres": "1"},
       "optimal3":      {"trainer": "walk3", "width": 512},
-      "optimal3-wide": {"trainer": "walk3", "width": 1024}
+      "optimal3-wide": {"trainer": "walk3", "width": 1024},
+      "optimal3-moves": {"trainer": "moves12"}
     }
 
 jobs:
@@ -52,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:                  # variants train side by side on separate free machines; timer and push start all of them
-        variant: ${{ fromJSON((inputs.variant || 'all') == 'all' && '["reuse8","mlp-centres","optimal3","optimal3-wide"]' || format('["{0}"]', inputs.variant)) }}
+        variant: ${{ fromJSON((inputs.variant || 'all') == 'all' && '["reuse8","mlp-centres","optimal3","optimal3-wide","optimal3-moves"]' || format('["{0}"]', inputs.variant)) }}
     concurrency:
       group: ${{ matrix.variant == 'main' && 'train' || format('train-{0}', matrix.variant) }}
       cancel-in-progress: false   # running jobs finish; new code starts at the next run
