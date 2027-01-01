@@ -46,12 +46,19 @@ class Shadows:
             sl=lambda q: next(i for i in range(6) if np.allclose(cs[i],q)); s.face[sl(h@home_c[0])*6+sl(h@home_c[2])]=r
         AI=np.argsort(A,1); s.lab=torch.tensor(np.array([[A[v][a] for a in st] for v in pick])).view(-1)                      # which sticker to look for
         s.dig=torch.tensor(np.array([AI[v][RI] for v in pick]))                                                               # view, holding, slot -> digit of the table
+        s.inn=torch.zeros(views,24,dtype=torch.bool)                                                                          # which edge stickers belong to the group
+        for q,v in enumerate(pick):
+            own={tuple(snap[A[v][a]]) for a in st}; s.inn[q]=torch.tensor([tuple(p) in own for p in snap])
         s.pw=torch.tensor([24**(5-i) for i in range(6)]); s.vo=(torch.arange(views).repeat_interleave(6)*24*24)
     def __call__(s,x):
         """(n,views) exact distances of the edge groups"""
         n=len(x); c=x[:,s.cs].long(); r=s.face[(c==0).to(torch.uint8).argmax(1)*6+(c==2).to(torch.uint8).argmax(1)]
         e=x[:,24:48].long(); pos=torch.empty_like(e).scatter_(1,e,torch.arange(24).expand(n,24)); p=pos[:,s.lab]
         return s.T[(s.dig.view(-1)[p+s.vo+(r*24)[:,None]].view(n,s.V,6)*s.pw).sum(2)].long()
+    def one(s,x,v):
+        """(n,) exact distance of edge group v[i] in position i"""
+        n=len(x); c=x[:,s.cs].long(); r=s.face[(c==0).to(torch.uint8).argmax(1)*6+(c==2).to(torch.uint8).argmax(1)]; e=x[:,24:48].long(); pos=torch.empty_like(e).scatter_(1,e,torch.arange(24).expand(n,24))
+        return s.T[(s.dig[v,r].gather(1,pos.gather(1,s.lab.view(s.V,6)[v]))*s.pw).sum(1)].long()
 if __name__=='__main__':
     import time
     from uni import Env

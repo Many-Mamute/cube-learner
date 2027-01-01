@@ -1,11 +1,15 @@
 """Stage 0 of the hidden-pieces test: the 2x2, where the exact truth is known for all 3,674,160 positions. Same arms as hidden.py.
 python hidden2.py seed steps width      runs the arms one after another (env ARMS, default the four of the test)
-  exact   added later: the same lessons as `hidden`, but a lesson with hidden pieces is answered with the exact distance of the visible pieces, not with the scramble length"""
+Added later, because `hidden` and `fixed` hide PLACES (what sits in some slots is not shown), not pieces, and what is left does not tell where the wanted pieces are:
+  pieces  a lesson shows where a random set of pieces is and nothing about the others; the answer is still the scramble length
+  exact   the same lessons as `pieces`, answered with the exact distance of the visible pieces"""
 from floor2 import *
 import copy
 seed,steps,W=map(int,sys.argv[1:4]); K=14; torch.set_num_threads(int(os.environ.get('TH',4))); env=Env(2); X,D,N=table(env); w,best,L,seen=exact(env,N,K); R=env.R; HID=R*24+torch.arange(R); E_=env.enc(X)
 ARMS=os.environ.get('ARMS','whole,hidden,half,fixed').split(','); P2=2**torch.arange(R)
-if 'exact' in ARMS:      # for every set of visible pieces: how far is every position from having just those pieces home (walking outwards from all such positions)
+sg=torch.sign(torch.tensor(env.pts)).long(); PO=torch.tensor([next((j for j in range(R) if (sg[env.ref[j]]==sg[l]).all()),R) for l in range(24)]); CP=PO[E_-torch.arange(R)*24]; assert CP.max()<R      # which piece sits in each slot
+if 'exact' in ARMS and os.path.exists('/tmp/ds2.npy'): DS=torch.from_numpy(np.load('/tmp/ds2.npy',mmap_mode='c'))
+elif 'exact' in ARMS:      # for every set of visible pieces: how far is every position from having just those pieces home (walking outwards from all such positions)
     home=(E_==E_[int((D==0).nonzero()[0,0])]); t0=time.time(); DS=torch.zeros(2**R,len(X),dtype=torch.uint8); Nl=N.long()
     for b in range(1,2**R-1):
         q=DS[b]; q.fill_(255); v=(torch.tensor(b)//P2)%2==1; fr=home[:,v].all(1).nonzero()[:,0]; q[fr]=0; d=0
@@ -13,7 +17,7 @@ if 'exact' in ARMS:      # for every set of visible pieces: how far is every pos
             d+=1
             for m in range(NM): y=Nl[fr,m]; y=y[q[y]==255]; q[y]=d
             fr=(q==d).nonzero()[:,0]
-    print('tables',round(time.time()-t0),'s  largest distance by number of visible pieces',[int(max(DS[b].max() for b in range(1,2**R-1) if bin(b).count('1')==k)) for k in range(1,R)],'never above the whole:',bool((DS[1:-1].max(0).values<=D).all()),flush=True)
+    print('tables',round(time.time()-t0),'s  largest distance by number of visible pieces',[int(max(DS[b].max() for b in range(1,2**R-1) if bin(b).count('1')==k)) for k in range(1,R)],'never above the whole:',bool((DS[1:-1].max(0).values<=D).all()),flush=True); np.save('/tmp/ds2.npy',DS.numpy())
 for arm in ARMS:
     torch.manual_seed(seed); net=Net(R+1,1,W); avg=copy.deepcopy(net); opt=torch.optim.Adam(net.parameters(),lr=1e-3); g=torch.Generator().manual_seed(10**6+seed); gm=torch.Generator().manual_seed(2*10**6+seed); i=0; t0=time.time(); sig=0
     while i<steps:
@@ -28,7 +32,8 @@ for arm in ARMS:
         for j in torch.randperm(B,generator=g).split(2600):
             for q in opt.param_groups: q['lr']=1e-6+(1e-3-1e-6)*(.5+.5*math.cos(math.pi*i/steps))
             x=E_[s[j]]
-            if arm in ('hidden','fixed','exact'): x=torch.where(h[j]&on[j][:,None],HID,x)
+            if arm in ('hidden','fixed'): x=torch.where(h[j]&on[j][:,None],HID,x)
+            if arm in ('pieces','exact'): x=torch.where(h[j].gather(1,CP[s[j]])&on[j][:,None],HID,x)
             tj=t[j]
             if arm=='exact': b=((~h[j]).long()*P2).sum(1); tj=torch.where(on[j],DS[b,s[j]].float(),tj)
             if arm=='half': k=~on[j]; j=j[k]; x=x[k]

@@ -33,3 +33,17 @@ Five seeds per arm. Nothing is tuned between arms.
 3. Only if step 2 keeps the gain: the 4x4.
 
 ## Added later
+
+### Correction: pieces, not places, and exact answers (added 1 Jan, 19:25, before any result of it)
+Two faults in how the idea was built, found while asking why it lost on the 2x2:
+1. `hidden` and `fixed` hide PLACES: the network isn't told what sits in some slots. It then can't know where the wanted pieces are. Checked on all 2x2 positions: with 3 places shown, what is shown decides the distance for 3% of the views; with 3 pieces shown, for 100%.
+2. The answer was the scramble length (1 to 14). With one piece shown the true distance is at most 3 or 4, so many answers were far too high.
+
+New arms (2x2, hidden2.py), same start, scrambles and number of steps as before:
+- `pieces`: shows where a random set of pieces is; answer = scramble length.
+- `exact`: the same lessons as `pieces`; answer = exact distance of those pieces. Lessons with the whole cube are unchanged in both.
+
+Measure: share of all 3,674,160 positions solved optimally without search, starts 0, 1, 2, against `whole`.
+- An arm that beats `whole` in all three starts goes on to starts 3 and 4 and to the 3x3.
+- If it loses but at least halves the deficit between 8,000 and 32,000 steps, it also goes on.
+The 3x3 runs already started keep hiding places. They are finished and reported as that, and do not decide about hiding pieces.
