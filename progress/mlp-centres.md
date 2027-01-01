@@ -1,6 +1,6 @@
 # Cube learner progress: variant `mlp-centres`
 
-Updated 2027-01-01 18:38 UTC · run 34 · 5,478,186 training steps · 99.6 h of training
+Updated 2027-01-01 18:52 UTC · run 34 · 5,478,330 training steps · 99.8 h of training
 
 **Now learning: 3x3**
 
@@ -23,12 +23,14 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 12-30 01:14 | 3x3 | 66/68 | 27.9 | no |
 | 12-29 03:09 | 3x3 | 100/100 | 25.9 | yes |
 | 12-28 18:24 | 2x2 | 100/100 | 10.8 | yes |
+| 01-01 18:52 | 3x3 | 83/85 | 25.3 | no |
 | 01-01 07:41 | 3x3 | 0/2 | - | no |
 
 ## Tests on fully random cubes (A* on the 2x2, beam search on bigger cubes)
 
 | When (UTC) | Size | Solved | Avg moves | Avg optimal (2x2) | Avg positions searched |
 |---|---|---|---|---|---|
+| 01-01 18:52 | 3x3 | 83/85 | 25.3 | - | 350,602 |
 | 01-01 18:07 | 3x3 | 9/10 | 23.7 | - | 392,089 |
 | 01-01 18:05 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
 | 01-01 17:29 | 3x3 | 9/10 | 25.1 | - | 411,400 |
@@ -40,12 +42,12 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 01-01 07:41 | 3x3 | 0/2 | - | - | 1,242,092 |
 | 01-01 06:10 | 3x3 | 0/10 | - | - | 1,214,898 |
 | 01-01 06:05 | 2x2 | 100/100 | 10.8 | 10.8 | 1,889 |
-| 01-01 05:31 | 3x3 | 0/10 | - | - | 1,184,213 |
 
 ## Training log (latest first)
 
 | When (UTC) | Size | Depth K | Loss | Steps/min | Est. moves left, random cube |
 |---|---|---|---|---|---|
+| 01-01 18:38 | 3x3 | 30 | 0.130 | 564 | 12.2 |
 | 01-01 18:37 | 3x3 | 30 | 0.128 | 600 | 12.2 |
 | 01-01 18:37 | 3x3 | 30 | 0.134 | 618 | 12.3 |
 | 01-01 18:37 | 3x3 | 30 | 0.141 | 629 | 12.4 |
@@ -60,6 +62,5 @@ To move up: 99/100 random cubes solved, and solutions no longer getting shorter 
 | 01-01 18:33 | 3x3 | 30 | 0.138 | 607 | 12.0 |
 | 01-01 18:33 | 3x3 | 30 | 0.142 | 595 | 12.3 |
 | 01-01 18:32 | 3x3 | 30 | 0.144 | 612 | 12.2 |
-| 01-01 18:32 | 3x3 | 30 | 0.133 | 616 | 12.1 |
 
 Moves count every single-layer quarter turn (inner slices included) as one move.
