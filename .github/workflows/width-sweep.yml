@@ -1,0 +1,48 @@
+name: width-sweep
+
+# Solution length and solving time against search width (experiments/width/). Starts when jobs.json changes on this branch.
+on:
+  push:
+    branches: [width-sweep]
+    paths: ["experiments/width/jobs.json"]
+
+permissions:
+  contents: write
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.l.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "jobs=$(cat experiments/width/jobs.json)" >> "$GITHUB_OUTPUT"
+  solve:
+    needs: list
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 8          # leaves room for the training on main (20 free machines in all)
+      matrix:
+        include: ${{ fromJSON(needs.list.outputs.jobs) }}
+    name: ${{ matrix.judge }} ${{ matrix.width }} ${{ matrix.first }}-${{ matrix.last }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - name: Solve
+        run: timeout 340m python experiments/width/sweep.py ${{ matrix.judge }} ${{ matrix.width }} ${{ matrix.first }} ${{ matrix.last }}
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "cube-learner bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add experiments/width/results && git commit -qm "Width sweep: ${{ matrix.judge }} ${{ matrix.width }} ${{ matrix.first }}-${{ matrix.last }}" || exit 0
+          for i in $(seq 10); do git pull -q --rebase origin width-sweep && git push -q && exit 0; sleep $((RANDOM % 20 + 5)); done
+          exit 1
