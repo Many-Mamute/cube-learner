@@ -65,7 +65,7 @@ class Glue:
                 s.rel.append((f[2],base[2],torch.tensor(b)))
         s.cs=torch.tensor(np.concatenate([np.arange(f[2],f[2]+f[3]) for f in s.Z])); s.T=len(s.cs)+24*len(s.rel)+1
         s.off=torch.arange(s.T)*24; s.H=torch.from_numpy(np.random.default_rng(11).integers(-2**62,2**62,(s.T*24,)))
-        s.goalh=s.hash(s.start).sort().values; s.slices=(~s.outer).nonzero()[:,0]
+        s.slices=(~s.outer).nonzero()[:,0]
     def enc(s,x):
         o=[x[:,s.cs].long()]; A=torch.arange(24)
         for wi,bi,b in s.rel:
