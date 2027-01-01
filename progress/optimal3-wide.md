@@ -1,6 +1,6 @@
 # Cube learner progress: variant `optimal3-wide`
 
-Updated 2027-01-01 17:39 UTC · run 14 · 544,690 training steps · 1,416 million examples · 51.3 h of training
+Updated 2027-01-01 17:51 UTC · run 14 · 544,690 training steps · 1,416 million examples · 51.3 h of training
 
 **3x3 only, aiming for optimal solutions.** Moves are quarter turns of the outer faces (a half turn counts as 2). There is no depth curriculum: every batch mixes walks of 1 to 26 moves, so the depth never changes.
 
@@ -10,6 +10,7 @@ Goal before the 4x4: an average gap to optimal of 0.5 moves or less on all 100 t
 
 | When (UTC) | Best cubes kept | Solved | Avg moves | Optimum proven for | Avg gap to optimal (at most) | Solved optimally (at least) |
 |---|---|---|---|---|---|---|
+| 01-01 17:51 | 8,192 | 13/13 | 22.54 | 10 | 1.69 | 46% |
 | 01-01 12:18 | 8,192 | 9/9 | 23.11 | 6 | 2.22 | 33% |
 | 01-01 11:25 | 8,192 | 12/12 | 22.75 | 9 | 1.83 | 42% |
 | 01-01 05:51 | 8,192 | 10/10 | 22.90 | 7 | 2.00 | 40% |
