@@ -1,4 +1,6 @@
-{"max":3,"jobs":[
-{"n": "direct 4x4 learns from walk", "c": "DATA=walk python student.py 1024 75"},
-{"n": "direct 4x4 learns from mix", "c": "DATA=mix python student.py 1024 75"},
-{"n": "direct 4x4 learns from corpus", "c": "DATA=corpus python student.py 1024 75"}]}
+{"max":4,"jobs":[
+{"n": "partner and scan s1, all four", "c": "export TH=1 OMP_NUM_THREADS=1 SEED=1; (python t_rel.py base 40 512) & (python t_rel.py rel 40 512) & (python t_rel.py scan 40 512) & (python t_rel.py all 40 512) & wait"},
+{"n": "partner and scan s2, all four", "c": "export TH=1 OMP_NUM_THREADS=1 SEED=2; (python t_rel.py base 40 512) & (python t_rel.py rel 40 512) & (python t_rel.py scan 40 512) & (python t_rel.py all 40 512) & wait"},
+{"n": "partner and scan s3, all four", "c": "export TH=1 OMP_NUM_THREADS=1 SEED=3; (python t_rel.py base 40 512) & (python t_rel.py rel 40 512) & (python t_rel.py scan 40 512) & (python t_rel.py all 40 512) & wait"},
+{"n": "direct 4x4 with twins from corpus", "c": "PAIR=1 DATA=corpus python student.py 1024 75"},
+{"n": "direct 4x4 with twins from mix", "c": "PAIR=1 DATA=mix python student.py 1024 75"}]}

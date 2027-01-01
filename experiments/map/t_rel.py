@@ -1,5 +1,6 @@
 # 3x3: does it help to SHOW the network the blocks ("pseudo-colours": where is the piece that belongs next to this one) or the exact corner distance?
-# python t_rel.py base|rel|corner|both minutes width
+# scan: exact distances of 12 groups of 6 edges (shadows.py) as extra inputs; all: scan + rel
+# python t_rel.py base|rel|corner|both|scan|all minutes width
 from uni import *
 kind,mins,W=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]); torch.set_num_threads(int(os.environ.get('TH',4))); torch.manual_seed(int(os.environ.get('SEED',0)))
 env=Env(3,outer=True); R0=env.R; H24=H48[:24]
@@ -29,12 +30,16 @@ if kind in('corner','both'):
     ce=Env(3,goal=['C','F'],outer=True); n=ce.atlas(4e7) if False else None
     c2=Env(3,goal=['C'],outer=True); print('corner table',c2.atlas(5e6),c2.ar,flush=True)          # 3,674,160 corner positions = the 2x2
     def cd(x): return c2.look(c2.hash(x[:,:24]))[:,None].clamp(max=23)
-EX={'base':0,'rel':RR,'corner':1,'both':RR+1}[kind]
+if kind in('scan','all'):
+    from shadows import Shadows
+    SH=Shadows(env); print('shadows ready',flush=True)
+EX={'base':0,'rel':RR,'corner':1,'both':RR+1,'scan':12,'all':RR+12}[kind]
 base_enc=env.enc; off=torch.arange(R0+EX)*24
 def enc(x):
     o=[x[:,env.ref].long()]
-    if kind in('rel','both'): o.append(rel(x))
+    if kind in('rel','both','all'): o.append(rel(x))
     if kind in('corner','both'): o.append(cd(x))
+    if kind in('scan','all'): o.append(SH(x))
     return torch.cat(o,1)+off
 env.enc2=enc
 class E2:      # same engine, richer view for the network; positions are still told apart by the plain view

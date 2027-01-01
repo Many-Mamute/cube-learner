@@ -86,6 +86,15 @@ class Direct(Glue):
             else: m=torch.randint(0,s.M-1,(n,)); m+=m>=s.inv[last]
             x=s.step(x,m); last=m; X.append(x); A.append(m)
         return torch.cat(X[:K]),torch.arange(1,K+1).repeat_interleave(n),torch.cat(A[:K]),torch.cat(A[1:])
+class Paired(Direct):
+    """Direct, and every wing also tells where its twin is (the 'pseudo-colour': the two know that they belong together). Nothing is forbidden."""
+    def __init__(s,N): super().__init__(N); s.T=s.S+24*len(s.rel); s.off2=torch.arange(s.S,s.T)*24
+    def enc(s,x):
+        o=[]; A=torch.arange(24).expand(len(x),24)
+        for wi,bi,b in s.rel: w=x[:,wi:wi+24].long(); c=x[:,bi:bi+24].long(); pos=torch.empty_like(c).scatter_(1,c,A); o.append(pos.gather(1,b[w]))
+        return torch.cat([super().enc(x),torch.cat(o,1)+s.off2],1)
+    def hash(s,x):
+        j=(x[:,:24]==0).to(torch.uint8).argmax(1); r=s.hold[j]; return s.Hg.view(-1)[x[:,:s.S].long()+s.off+(r*s.S*24)[:,None]].sum(1)
 if __name__=='__main__':
     for N,cls,kind in ((3,Direct,'direct'),(4,Glue,'glue'),(4,Direct,'direct'),(5,Glue,'glue'),(5,Direct,'direct')):
         t=time.time(); e=cls(N); net=SymNet(e,1,1,kind); torch.nn.init.normal_(net.o); x,_,_,_=e.walk(20,20); x=x[-20:]; y=net(e.enc(x)); ok=True

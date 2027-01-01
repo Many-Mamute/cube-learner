@@ -1,12 +1,12 @@
 """The direct network for the whole 4x4: no folding. It learns from scrambles and from short solutions, cut into every possible stretch.
 A stretch i..j of a short solution, played backwards from solved, is a position that is at most j-i moves away, with its next move known.
-python student.py W minutes     env: DATA walk|mix|corpus, SYM=1, K, CORPUS file, INIT, TOTAL, NAME, TH, LR, WP, QW, NT
+python student.py W minutes     env: DATA walk|mix|corpus, SYM=1, PAIR=1 (wings know where their twin is), K, CORPUS file, INIT, TOTAL, NAME, TH, LR, WP, QW, NT
 Cubes 900-1042 of the corpus are never trained on; they measure whether the next move of a short solution is recognised at each depth."""
 from symnet import *
 from ways import Frames
 import copy
 E_=os.environ.get; W,mins=int(sys.argv[1]),float(sys.argv[2]); K=int(E_('K',45)); WP=float(E_('WP',4)); DATA=E_('DATA','mix'); SYM=int(E_('SYM',0)); seed=int(E_('SEED',0)); torch.set_num_threads(int(E_('TH',4))); torch.manual_seed(seed)
-env=Direct(4); M=env.M; net=SymNet(env,W//len(group(env)),2,'direct',heads=2) if SYM else Net(env.T,2*M,W,2); name=E_('NAME',f'student_{W}{"s" if SYM else ""}_{DATA}'); os.makedirs('out',exist_ok=True); G=torch.nn.functional
+PAIR=int(E_('PAIR',0)); env=(Paired if PAIR else Direct)(4); M=env.M; assert not(PAIR and SYM); net=SymNet(env,W//len(group(env)),2,'direct',heads=2) if SYM else Net(env.T,2*M,W,2); name=E_('NAME',f'student_{W}{"s" if SYM else ""}{"p" if PAIR else ""}_{DATA}'); os.makedirs('out',exist_ok=True); G=torch.nn.functional
 z=np.load(E_('CORPUS','corpus4.npz')); cu,mv,ln=torch.tensor(z['cube']),torch.tensor(z['moves']).long(),torch.tensor(z['length']).long(); tr=(cu<900).nonzero()[:,0]; te=((cu>=900)&(cu<1000)).nonzero()[:,0]; fr=Frames(env); SP=torch.stack([a for a,_,_ in fr.L]); LB=torch.stack([b for _,b,_ in fr.L]); MM=torch.stack([torch.argsort(c) for _,_,c in fr.L]); S_=env.S
 def view(x,a,b,k):
     """the same positions and moves seen through symmetry k (one per row)"""
