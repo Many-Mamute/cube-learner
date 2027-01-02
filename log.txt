@@ -1,0 +1,4 @@
+fold_scan_1 params 41897 from step 0
+3366s steps=31490 distance loss=10.609 move loss=2.1522 width 8192: folded 21/40 avg 28.904761904761905 [None, None, 26, None, 25, 30, None, 28, None, 30, None, None, 33, 25, None, 25, None, 25, 34, None, None, None, 32, 31, None, None, 29, None, None, 28, 33, 31, 27, 30, 28, None, 29, None, None, 28] 146s
+6732s steps=62750 distance loss=10.440 move loss=2.1315 width 8192: folded 25/40 avg 30.56 [27, 34, 26, 29, None, 31, None, 33, 32, 30, 34, None, 36, 37, None, 28, 30, None, 30, None, None, None, 37, None, 29, None, None, None, 29, None, 28, 28, None, 28, 35, 29, 28, 29, None, 27] 138s
+end steps=95580 distance loss=10.365 move loss=2.1230 width 8192: folded 27/40 avg 30.74074074074074 [None, 38, 26, None, 31, 31, None, 32, None, None, 31, 33, None, 31, None, 29, None, None, 32, None, 32, 31, 26, 28, 35, 32, 32, None, 27, None, 31, 35, 30, 28, 30, None, 27, 35, 30, 27] 145s
