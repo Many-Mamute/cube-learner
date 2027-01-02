@@ -60,8 +60,8 @@ class Three:
             if d==0: return p
             c=w3.expand(x); i=int((s.look(s.h(c))==d-1).nonzero()[0]); p.append(i); x=c[i:i+1]
 class Solver:
-    def __init__(s,N,net,three):
-        s.e=e=Glue(N); s.net=net; s.t=three
+    def __init__(s,N,net,three,env=None):
+        s.e=e=env or Glue(N); s.net=net; s.t=three
         R=[next(j for j in range(24) if (ROT[j]==H48[g]).all()) for g in range(24)]
         sg=np.sign; k=e.k
         # virtual 3x3 stickers: corner stickers are themselves; middle-edge stickers from M (odd N) or from the glued wings (even N)

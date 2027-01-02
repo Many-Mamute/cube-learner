@@ -46,8 +46,10 @@ def token_maps(env,G,kind):
                     for j in range(24):
                         for v in range(24): x[(t+j)*24+v]=(t+sp[wi+j]-wi)*24+sp[bi+v]-bi
                     t+=24
-        for i in np.flatnonzero(x<0): x[i]=i
         X.append(x)
+    if hasattr(env,'extra_maps'): env.extra_maps(X)
+    for x in X:
+        for i in np.flatnonzero(x<0): x[i]=i
     return np.array(X)
 class SymNet(torch.nn.Module):
     def __init__(s,env,C,blocks=2,kind='glue',out='Q',heads=1):

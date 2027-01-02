@@ -1,10 +1,12 @@
 """Trains the way to "glued" with two answers from one network: how far is every next position (Q) and which move undoes the last one (P).
 python fold.py N width minutes     width 96*k with SYM=1: symmetric network.   env: K walk length, FOCUS lo-hi, BLOCKS, SEED, LR, WP weight of P, INIT (a saved file: goes on from there),
-TOTAL planned minutes over all legs (for the learning rate), NAME, TH, NT test cubes, QW search width"""
+SCAN=1 exact part distances as extra inputs (scan4.py), TOTAL planned minutes over all legs (for the learning rate), NAME, TH, NT test cubes, QW search width"""
 from symnet import *
 import copy
 E_=os.environ.get; N,W,mins=int(sys.argv[1]),int(sys.argv[2]),float(sys.argv[3]); K=int(E_('K',26)); BL=int(E_('BLOCKS',2)); WP=float(E_('WP',4)); F_=E_('FOCUS'); SYM=int(E_('SYM',0)); seed=int(E_('SEED',0))
-torch.set_num_threads(int(E_('TH',4))); torch.manual_seed(seed); env=Glue(N); M=env.M; net=SymNet(env,W//len(group(env)),BL,'glue',heads=2) if SYM else Net(env.T,2*M,W,BL); name=E_('NAME',f'fold{N}_{W}{"s" if SYM else ""}'); os.makedirs('out',exist_ok=True)
+torch.set_num_threads(int(E_('TH',4))); torch.manual_seed(seed); SC=int(E_('SCAN',0))
+if SC: from scan4 import GlueScan
+env=(GlueScan if SC else Glue)(N); M=env.M; net=SymNet(env,W//len(group(env)),BL,'glue',heads=2) if SYM else Net(env.T,2*M,W,BL); name=E_('NAME',f'fold{N}_{W}{"s" if SYM else ""}{"c" if SC else ""}'); os.makedirs('out',exist_ok=True)
 avg=copy.deepcopy(net); opt=torch.optim.Adam(net.parameters(),lr=1e-3); i0=0; done=0.
 if E_('INIT'):
     z=torch.load(E_('INIT')); net.load_state_dict(z['net']); avg.load_state_dict(z['avg']); opt.load_state_dict(z['opt']); i0,done=z['steps'],z['mins']; torch.manual_seed(seed+10**6+i0)
