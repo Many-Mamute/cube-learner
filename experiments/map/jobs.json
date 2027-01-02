@@ -1,9 +1,8 @@
-{"max":9,"jobs":[
-{"n": "ways sym768 leg2, width 16384", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; PUB=900 ROOTS=24 MARGIN=5 python ways.py 4 $f PQ 16384 16384 30 3 20000", "get": "53211604543:result-2:a", "three": "optimal3"},
-{"n": "ways sym768 leg2, fold width 65536", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; PUB=900 ROOTS=24 MARGIN=5 python ways.py 4 $f PQ 65536 16384 30 3 40000", "get": "53211604543:result-2:a", "three": "optimal3"},
-{"n": "ways sym768 leg2, 3x3 width 131072", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; PUB=900 ROOTS=24 MARGIN=5 python ways.py 4 $f PQ 16384 131072 30 3 20000", "get": "53211604543:result-2:a", "three": "optimal3"},
-{"n": "fold4 sym768 leg 3", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; SYM=1 INIT=$f TOTAL=770 python fold.py 4 768 300", "get": "53211604543:result-2:a", "keep": "fold4-sym768-leg3:out/fold4_768s.pt"},
-{"n": "fold4 sym1536 leg 2", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; SYM=1 INIT=$f TOTAL=470 python fold.py 4 1536 300", "get": "53181484533:result-7:a", "keep": "fold4-sym1536:out/fold4_1536s.pt"},
-{"n": "3x3 partner and scan, 5 hours, start 0", "c": "SEED=0 K=22 WS='(8192,16384,65536)' python t_rel.py all 270 1024", "keep": "rel-all-1024-s0:out/rel_all.pt"},
-{"n": "3x3 partner and scan, 5 hours, start 1", "c": "SEED=1 K=22 WS='(8192,16384,65536)' python t_rel.py all 270 1024", "keep": "rel-all-1024-s1:out/rel_all.pt"},
-{"n": "direct 4x4, at most, symmetric and twins, leg 2", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; SYM=1 PAIR=1 DATA=mix SURE=9 INIT=$f TOTAL=375 QW=65536 python student.py 1056 300", "get": "53186804950:result-8:a", "keep": "direct4-sym1056:out/student_1056sp_mix9.pt"}]}
+{"max":7,"jobs":[
+{"n": "ways sym768 leg2, 3x3 width 1048576, cubes 900", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; PUB=900 ROOTS=24 MARGIN=5 python ways.py 4 $f PQ 16384 1048576 10 3 20000", "get": "53211604543:result-2:a", "three": "optimal3"},
+{"n": "ways sym768 leg2, 3x3 width 1048576, cubes 910", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; PUB=910 ROOTS=24 MARGIN=5 python ways.py 4 $f PQ 16384 1048576 10 3 20000", "get": "53211604543:result-2:a", "three": "optimal3"},
+{"n": "ways sym768 leg2, 3x3 width 1048576, cubes 920", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; PUB=920 ROOTS=24 MARGIN=5 python ways.py 4 $f PQ 16384 1048576 10 3 20000", "get": "53211604543:result-2:a", "three": "optimal3"},
+{"n": "ways sym768 leg2, widths 65536 and 262144, cubes 900", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; PUB=900 ROOTS=24 MARGIN=5 python ways.py 4 $f PQ 65536 262144 10 3 40000", "get": "53211604543:result-2:a", "three": "optimal3"},
+{"n": "ways sym768 leg2, widths 65536 and 262144, cubes 910", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; PUB=910 ROOTS=24 MARGIN=5 python ways.py 4 $f PQ 65536 262144 10 3 40000", "get": "53211604543:result-2:a", "three": "optimal3"},
+{"n": "ways sym768 leg2, widths 65536 and 262144, cubes 920", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; PUB=920 ROOTS=24 MARGIN=5 python ways.py 4 $f PQ 65536 262144 10 3 40000", "get": "53211604543:result-2:a", "three": "optimal3"},
+{"n": "ways sym768 leg2, bigger 3x3 network, width 262144, cubes 900", "c": "f=$(find nets -name '*.pt' | head -1); echo net $f; NET3=nets/optimal3-wide.npz PUB=900 ROOTS=24 MARGIN=5 python ways.py 4 $f PQ 16384 262144 10 3 20000", "get": "53211604543:result-2:a", "three": "optimal3-wide"}]}
