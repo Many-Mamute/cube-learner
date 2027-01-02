@@ -134,3 +134,27 @@ Compare main with reuse8 after a few runs: the estimate for random 3x3 cubes (sh
 - **Other networks are not affected:** new trainer, own branch for its model, and `optimal3`'s saved model is only read. It uses one more free
   GitHub machine.
 - **Not shown:** whether long training lets it drop the teacher, or how it does on GitHub's ARM machines (measured on an Intel one).
+
+
+# 2 Jan: search width against solution length and solving time
+All 100 test cubes, fixed copies of the networks (`width-sweep` branch, `experiments/width/`), GitHub ARM machines, solving time only,
+12-move network shortlisting. Times are the sum over the 100 cubes, one cube at a time.
+
+| Cubes kept | `optimal3` decides: avg moves | time | `optimal3-wide` decides: avg moves | time |
+|---|---|---|---|---|
+| 16 | 37.84 (49 solved) | 11 s | 38.56 (63 solved) | 13 s |
+| 64 | 33.56 (87 solved) | 12 s | 32.50 (94 solved) | 15 s |
+| 256 | 27.92 (99 solved) | 10 s | 27.08 | 22 s |
+| 1,024 | 25.00 | 24 s | 24.78 | 53 s |
+| 4,096 | 23.26 | 74 s | 23.08 | 2.6 min |
+| 8,192 | 22.82 | 2.7 min | 22.70 | 4.9 min |
+| 16,384 | 22.36 | 5.0 min | 22.12 | 10 min |
+| 32,768 | 22.20 | 9.5 min | 21.76 | 18 min |
+| 65,536 | 21.82 | 18 min | 21.62 | 37 min |
+| 131,072 | 21.66 | 34 min | 21.52 | 69 min |
+| 262,144 | 21.40 | 61 min | 21.38 | 2.1 h |
+| 524,288 | 21.30 | 2.0 h | 21.26 | 4.1 h |
+| 1,048,576 | 21.16 | 3.9 h | 21.10 | 7.8 h |
+
+Gains have not stopped at the widest setting. At 1,048,576 the average is at most 0.44 (`optimal3-wide`) above optimal, the first time
+under the 0.5 goal.
