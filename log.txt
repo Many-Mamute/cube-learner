@@ -1,0 +1,15 @@
+shadows ready
+all joined tokens on a solved cube equal the slot pairing: True
+  1619s step 13284 loss 5.4429
+  3240s step 26586 loss 5.3035
+  4860s step 39924 loss 5.2362
+  6480s step 53154 loss 5.2001
+  8101s step 66465 loss 5.1579
+  9721s step 79812 loss 5.1273
+  11341s step 93150 loss 5.0896
+  12961s step 106497 loss 5.0683
+  14582s step 119916 loss 5.0402
+all steps=133263 loss=5.047
+all Q W=8192: solved 100/100 avg 23.18 gap<=2.52 evals/cube 109166 sec/cube 1.8
+all Q W=16384: solved 100/100 avg 22.66 gap<=2.00 evals/cube 202243 sec/cube 3.3
+all Q W=65536: solved 100/100 avg 22.04 gap<=1.38 evals/cube 734723 sec/cube 12.7
