@@ -158,3 +158,18 @@ All 100 test cubes, fixed copies of the networks (`width-sweep` branch, `experim
 
 Gains have not stopped at the widest setting. At 1,048,576 the average is at most 0.44 (`optimal3-wide`) above optimal, the first time
 under the 0.5 goal.
+
+
+# 2 Jan: second full test of the 3x3 networks (`optimal3-wide` at 65 h, `optimal3-moves` at 12 h)
+Two-network search, 131,072 kept, `optimal3-wide` decides, all 100 test cubes solved. "Above optimal" is measured against today's proven
+minimums, so it is an upper limit. Lines: `benchmarks/proofs/exam_2jan_optimal3-moves_with_optimal3-wide.jsonl`.
+
+| Networks | Search | Avg moves | Above optimal, at most | Proven optimal |
+|---|---|---|---|---|
+| 31 Dec, `optimal3-wide` at 12.5 h | alone | 21.74 | 1.08 | 48 |
+| 1 Jan copies | both networks | 21.52 | 0.86 | 59 |
+| 2 Jan | both networks | 21.48 | 0.82 | 61 |
+
+- **Since 1 Jan:** 0.04 fewer moves, standard error 0.06 on the same cubes, so no measurable gain from the extra training.
+- **Since 31 Dec:** 0.26 fewer (standard error 0.10), but the search changed too, so this doesn't show how much training gave.
+- **Not shown:** what the last 31 of the 96 planned hours bring, where the learning rate falls from 2.5e-4 to 2e-5.
