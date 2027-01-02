@@ -1,6 +1,6 @@
 # Cube learner progress
 
-Updated 2027-01-02 12:27 UTC. Several variants train side by side; tap a name for its details.
+Updated 2027-01-02 12:28 UTC. Several variants train side by side; tap a name for its details.
 
 | Variant | Settings | Learning | Depth reached | Steps | Hours | Latest test |
 |---|---|---|---|---|---|---|
@@ -12,4 +12,4 @@ Updated 2027-01-02 12:27 UTC. Several variants train side by side; tap a name fo
 | [optimal3](progress/optimal3.md) | 3x3 only, aims for optimal: walk-length answers, no centre twists, outer quarter turns, width 512, blocks 2 | 3x3 | 3x3 only, walks of 1 to 26 moves | 3,539,160 | 68.8 | 3x3 40/40 solved, at most 2.15 moves above optimal |
 | [optimal3-moves](progress/optimal3-moves.md) | 3x3 only, one look scores all 12 moves, learns from optimal3, body 1000-512, blocks 2 | 3x3 | 3x3 only, walks of 4 to 26 moves | 451,300 | 15.7 | 3x3 100/100 solved, at most 1.54 moves above optimal |
 | [optimal3-wide](progress/optimal3-wide.md) | 3x3 only, aims for optimal: walk-length answers, no centre twists, outer quarter turns, width 1024, blocks 2 | 3x3 | 3x3 only, walks of 1 to 26 moves | 1,055,610 | 68.6 | 3x3 10/10 solved, at most 2.00 moves above optimal |
-| [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 3x3 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 2,863,000 | 331.0 | 3x3 10/10 solved |
+| [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 3x3 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 2,865,750 | 331.3 | 3x3 10/10 solved |
