@@ -1,0 +1,5 @@
+net nets/a/out/fold4_768s.pt
+fold4_768s params 34409 from step 290370
+5940s steps=355250 distance loss=10.607 move loss=2.0738 width 8192: folded 12/12 avg 25.916666666666668 [25, 26, 28, 24, 26, 25, 28, 26, 24, 27, 26, 26] 25s
+11881s steps=420930 distance loss=10.586 move loss=2.0700 width 8192: folded 12/12 avg 26.25 [25, 29, 28, 24, 26, 25, 28, 26, 24, 28, 26, 26] 26s
+end steps=486460 distance loss=10.553 move loss=2.0673 width 8192: folded 12/12 avg 26.166666666666668 [25, 28, 28, 24, 26, 25, 28, 26, 24, 28, 26, 26] 26s
