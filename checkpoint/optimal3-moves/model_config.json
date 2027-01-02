@@ -1,0 +1,10 @@
+{
+ "format_version": 1,
+ "arch": "moves12",
+ "wide": 1000,
+ "d_model": 512,
+ "layers": 2,
+ "teacher": "optimal3",
+ "features": "3x3 only: for each of the 20 corners and edges (engine order), which of its 24 rotations it has, one-hot; see walk3.py",
+ "output": "for each of the 12 outer quarter turns (order L' L R R' D' D U U' B' B F F'): estimated moves left after making it"
+}
