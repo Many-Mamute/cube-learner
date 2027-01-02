@@ -1,6 +1,6 @@
 # Cube learner progress: variant `optimal3-moves`
 
-Updated 2027-01-02 15:12 UTC · run 6 · 536,660 training steps · 18.7 h of training
+Updated 2027-01-02 15:22 UTC · run 6 · 541,440 training steps · 18.8 h of training
 
 **3x3 only: one look scores all 12 moves.** It learns from `optimal3`, which keeps training separately. Moves are quarter turns of the outer faces (a half turn counts as 2).
 
@@ -22,6 +22,8 @@ Agreement: how closely the 12 scores follow `optimal3`'s (1 = exactly). Cost: ho
 
 | When (UTC) | Size | Loss | Agreement | Cost | Steps/min | Learning rate |
 |---|---|---|---|---|---|---|
+| 01-02 15:17 | 3x3 | 0.470 | 0.824 | 0.33 | 478 | 9.1e-04 |
+| 01-02 15:12 | 3x3 | 0.470 | 0.823 | 0.33 | 459 | 9.1e-04 |
 | 01-02 15:07 | 3x3 | 0.469 | 0.824 | 0.33 | 471 | 9.1e-04 |
 | 01-02 15:02 | 3x3 | 0.470 | 0.824 | 0.33 | 475 | 9.1e-04 |
 | 01-02 14:57 | 3x3 | 0.469 | 0.824 | 0.33 | 484 | 9.1e-04 |
@@ -35,5 +37,3 @@ Agreement: how closely the 12 scores follow `optimal3`'s (1 = exactly). Cost: ho
 | 01-02 14:17 | 3x3 | 0.470 | 0.824 | 0.33 | 484 | 9.2e-04 |
 | 01-02 14:12 | 3x3 | 0.471 | 0.823 | 0.33 | 476 | 9.2e-04 |
 | 01-02 14:07 | 3x3 | 0.471 | 0.822 | 0.33 | 478 | 9.2e-04 |
-| 01-02 14:02 | 3x3 | 0.472 | 0.823 | 0.33 | 476 | 9.2e-04 |
-| 01-02 13:57 | 3x3 | 0.472 | 0.824 | 0.33 | 482 | 9.2e-04 |
