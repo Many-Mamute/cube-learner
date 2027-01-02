@@ -1,6 +1,6 @@
 # Cube learner progress: variant `optimal3`
 
-Updated 2027-01-02 00:05 UTC · run 16 · 2,450,640 training steps · 6,372 million examples · 57.4 h of training
+Updated 2027-01-02 00:28 UTC · run 17 · 2,466,780 training steps · 6,414 million examples · 57.6 h of training
 
 **3x3 only, aiming for optimal solutions.** Moves are quarter turns of the outer faces (a half turn counts as 2). There is no depth curriculum: every batch mixes walks of 1 to 26 moves, so the depth never changes.
 
@@ -10,6 +10,7 @@ Goal before the 4x4: an average gap to optimal of 0.5 moves or less on all 100 t
 
 | When (UTC) | Best cubes kept | Solved | Avg moves | Optimum proven for | Avg gap to optimal (at most) | Solved optimally (at least) |
 |---|---|---|---|---|---|---|
+| 01-02 00:17 | 8,192 | 41/41 | 22.66 | 37 | 1.95 | 24% |
 | 01-01 23:23 | 8,192 | 41/41 | 22.90 | 37 | 2.20 | 17% |
 | 01-01 17:51 | 8,192 | 27/27 | 22.81 | 22 | 2.07 | 22% |
 | 01-01 12:18 | 8,192 | 36/36 | 22.89 | 29 | 2.22 | 17% |
@@ -24,7 +25,6 @@ Goal before the 4x4: an average gap to optimal of 0.5 moves or less on all 100 t
 | 12-31 00:17 | 8,192 | 30/30 | 23.33 | 0 | 2.80 | 7% |
 | 12-30 23:24 | 8,192 | 25/25 | 23.36 | 0 | 2.88 | 12% |
 | 12-30 17:51 | 8,192 | 40/40 | 23.02 | 0 | - | - |
-| 12-30 12:17 | 8,192 | 48/48 | 23.62 | 0 | - | - |
 
 ## Training log (latest first)
 
@@ -32,6 +32,7 @@ The loss cannot reach 0: the same cube can come from walks of different lengths.
 
 | When (UTC) | Size | Loss | Steps/min | Learning rate | Est. for a random cube |
 |---|---|---|---|---|---|
+| 01-02 00:23 | 3x3 | 8.939 | 1601 | 3.6e-04 | 21.0 |
 | 01-02 00:04 | 3x3 | 8.932 | 1820 | 3.6e-04 | 21.1 |
 | 01-01 23:59 | 3x3 | 8.935 | 1818 | 3.6e-04 | 21.1 |
 | 01-01 23:54 | 3x3 | 8.931 | 1818 | 3.6e-04 | 21.1 |
@@ -46,4 +47,3 @@ The loss cannot reach 0: the same cube can come from walks of different lengths.
 | 01-01 22:52 | 3x3 | 8.941 | 1840 | 3.8e-04 | 21.0 |
 | 01-01 22:47 | 3x3 | 8.942 | 1880 | 3.8e-04 | 21.0 |
 | 01-01 22:42 | 3x3 | 8.944 | 1843 | 3.8e-04 | 21.0 |
-| 01-01 22:37 | 3x3 | 8.943 | 1881 | 3.8e-04 | 21.0 |
