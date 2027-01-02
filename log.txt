@@ -1,0 +1,14 @@
+three_spc_768_0 weights 95505 tokens 120 scan (24, [1, 10, 93, 832, 6904, 54904, 406895, 2646406, 12435645, 22838844, 4185743, 1643]) atlas 6
+  1709s step 10710 loss 5.0429 hidden 0.0000
+  3420s step 21348 loss 4.9705 hidden 0.0000
+  5131s step 31914 loss 4.9258 hidden 0.0000
+  6841s step 42777 loss 4.8763 hidden 0.0000
+  8553s step 53667 loss 4.8789 hidden 0.0000
+  10264s step 64485 loss 4.8387 hidden 0.0000
+  11975s step 75150 loss 4.8191 hidden 0.0000
+  13687s step 86040 loss 4.7869 hidden 0.0000
+  15397s step 96930 loss 4.8050 hidden 0.0000
+three_spc_768_0 steps=107541 loss=4.786 hidden=0.000
+RESULT three_spc_768_0 W=4096 solved 100/100 avg 22.8 above best known 2.14 176s
+RESULT three_spc_768_0 W=16384 solved 100/100 avg 22.12 above best known 1.46 622s
+RESULT three_spc_768_0 W=65536 solved 100/100 avg 21.64 above best known 0.98 2268s
