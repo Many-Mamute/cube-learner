@@ -29,3 +29,15 @@ Written 2 Jan 2027, 05:45, before any result. Each idea won on its own before: s
 - Guess to test: the search looks for positions with small numbers, so it finds the ones where all parts look close while the whole is not. Random scrambles hardly contain such positions, so the network never learnt to distrust them. Test: compare predicted and real distance on positions from its own search, and train on those.
 
 **Student on the best public solutions, 75 minutes of training, width 32,768:** 1 of 30 got shorter (cube 924, 47 to 45 moves, replayed).
+
+# Why the scan made folding worse, and "which way" against "how far"
+
+Written 2 Jan, 11:45, before the results of the tests below.
+- My first guess (the search picks positions whose parts only look close) is not supported. After 21 moves, positions picked by the scan network's own search have parts that are further from done (3.3) than those picked by the normal one (2.65), and both networks judge them as further away.
+- Seen on ordinary scrambles: the scan network is better at how far (distance error 1.6 against 2.1 at 4 to 6 moves) and worse at which way (last move found 58% against 62% at 7 to 9 moves). But the normal network in that comparison had 470 minutes of training and the scan ones 170, so it is repeated with equal training (depth.py).
+- If it holds, the training error we minimise is mostly about how far, while a search lives on which way.
+
+**Test:** less weight on how far inside the distance answer, LV = 0.3, 0.1, 0.03 (and 0.01 on the 3x3); 1 is the plain squared error used so far. Everything else equal.
+- Fold of the 4x4: symmetric 768, no scan, starts 1 and 2, 170 minutes, 40 cubes. Compare with 26.3 (40 folded) and 27.5 (38 folded).
+- 3x3: spc 768, starts 0, 1, 2, 170 minutes on one core. Compare with 22.28, 22.22, 22.26.
+- A weight wins if it is better in every start, by at least 0.2 on average for the fold and 0.1 for the 3x3.

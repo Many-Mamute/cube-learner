@@ -6,7 +6,7 @@ python three.py flags minutes width      flags, any of:
   h  hidden        half of the lessons show only the 6 edges of one group; answers for all 12 moves are exact
   2  (with h)      only the answers for the last and the next move, as in the first test of hidden pieces
   -  none of them
-env: K scramble length, SEED, TH, NC test cubes, WS search widths, INIT, TOTAL (minutes over all legs), NAME"""
+env: K scramble length, SEED, TH, NC test cubes, WS search widths, INIT, TOTAL (minutes over all legs), NAME, LV weight of 'how far' against 'which way' (not with h)"""
 from uni import *
 import sym3 as q3, copy
 E_=os.environ.get; F=torch.nn.functional; PERM=q3.PERM; sy=np.array(q3.sy); fam=q3.fam; AR24=torch.arange(24)
@@ -100,7 +100,7 @@ class Nt(torch.nn.Module):
         else: E=s.e.T; Ks=[k[:,:,0] for k in s.k]; O=s.o.T
         return torch.cat([E,torch.zeros(1,W)]),Ks,s.b.repeat_interleave(n,1),O.contiguous(),s.c
     def forward(s,x):
-        E,Ks,b,O,c=s.w or s.build(); h=torch.relu(F.embedding_bag(x,E,mode='sum',padding_idx=s.pad)+b[0])
+        E,Ks,b,O,c=s.w or s.build(); h=torch.relu(F.embedding_bag(x,E,mode='sum')+b[0])
         with torch.autocast('cpu',torch.bfloat16):
             for i in range(0,s.L,2): h=torch.relu(h+F.linear(torch.relu(F.linear(h,Ks[i],b[i+1])),Ks[i+1],b[i+2]))
             y=F.linear(h,O)
@@ -109,7 +109,7 @@ class Nt(torch.nn.Module):
         with torch.no_grad(): s.w=s.build()
         return s
 if __name__=='__main__':
-    flags,mins,W=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]); K=int(E_('K',22)); seed=int(E_('SEED',0)); torch.set_num_threads(int(E_('TH',4))); torch.manual_seed(seed); env=Cube(); H='h' in flags; sc=Scan() if H or 'c' in flags else None; tk=Tokens(flags,sc); env.enc=tk; name=E_('NAME',f'three_{flags}_{W}_{seed}')
+    LV=float(E_('LV',1)); flags,mins,W=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]); K=int(E_('K',22)); seed=int(E_('SEED',0)); torch.set_num_threads(int(E_('TH',4))); torch.manual_seed(seed); env=Cube(); H='h' in flags; sc=Scan() if H or 'c' in flags else None; tk=Tokens(flags,sc); env.enc=tk; name=E_('NAME',f'three_{flags}_{W}_{seed}')
     net=Nt(tk,W,'s' in flags); avg=copy.deepcopy(net); opt=torch.optim.Adam(net.parameters(),lr=1e-3); i0=0; done=0.
     if E_('INIT'): z=torch.load(E_('INIT')); net.load_state_dict(z['net']); avg.load_state_dict(z['avg']); opt.load_state_dict(z['opt']); i0,done=z['steps'],z['mins']; torch.manual_seed(seed+10**6+i0)
     total=float(E_('TOTAL',done+mins)); env.atlas(2000000); t0=time.time(); i=0; L=[]; LH=[]; os.makedirs('out',exist_ok=True); tl=t0
@@ -123,7 +123,10 @@ if __name__=='__main__':
         else: on=torch.zeros(n,dtype=torch.bool)
         m/=m.sum(1,keepdim=True)
         for j in torch.randperm(n).split(2600):
-            l=(((net(y[j])+K/2-a[j])**2)*m[j]).sum(1); opt.zero_grad(); l.mean().backward(); torch.nn.utils.clip_grad_norm_(net.parameters(),50.); opt.step(); i+=1; l=l.detach(); o=on[j]; L.append(l[~o].mean().item()); LH.append(l[o].mean().item() if H else 0.)
+            er=net(y[j])+K/2-a[j]
+            if LV==1: l=((er**2)*m[j]).sum(1)
+            else: q=torch.arange(len(j)); e1,e2=er[q,bk[j]],er[q,nx[j]]; l=LV*((e1+e2)/2)**2+((e1-e2)/2)**2        # less weight on 'how far', the same on 'which way'
+            opt.zero_grad(); l.mean().backward(); torch.nn.utils.clip_grad_norm_(net.parameters(),50.); opt.step(); i+=1; l=l.detach(); o=on[j]; L.append(l[~o].mean().item()); LH.append(l[o].mean().item() if H else 0.)
             with torch.no_grad(): torch._foreach_lerp_(list(avg.parameters()),list(net.parameters()),1-min(.9995,(i0+i)/(i0+i+10)))
         if time.time()-tl>mins*6: tl=time.time(); print(f'  {el:.0f}s step {i0+i} loss {np.mean(L[-500:]):.4f} hidden {np.mean(LH[-500:]):.4f}',flush=True)
     torch.save(dict(net=net.state_dict(),avg=avg.state_dict(),opt=opt.state_dict(),steps=i0+i,mins=done+mins,flags=flags,W=W,K=K),f'out/{name}.pt'); avg.freeze(); C=q3.cubes100()[:int(E_('NC',100))]

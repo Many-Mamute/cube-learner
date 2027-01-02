@@ -96,7 +96,10 @@ def load(N,f,mode):
     net=Net(e.T,w['o.weight'].shape[0],w['b'].shape[0],sum(k.endswith('weight') and k.startswith('l.') for k in w)//2); net.load_state_dict(w); net.env=[e]; return net
 if __name__=='__main__':
     N,f,mode=int(sys.argv[1]),sys.argv[2],sys.argv[3]; W1,W3,n,sl,B=map(int,sys.argv[4:9]); torch.set_num_threads(int(os.environ.get('TH',4))); torch.manual_seed(0)
-    net=load(N,f,mode); S=Solver(N,net,Three(os.environ.get('NET3','nets/optimal3.npz')),net.env[0]); S.frames=Frames(S.e); NF=int(os.environ.get('FRAMES',1)); fr=list(range(len(S.frames.L)))[::max(1,len(S.frames.L)//NF)][:NF]+[(0,m) for m in range(int(os.environ.get('ROOTS',0)))]; MG=int(os.environ.get('MARGIN',3)); S.e.atlas(int(os.environ.get('ATLAS',1000000))); print('exact zones: fold',S.e.ar,'3x3',S.t.ar,flush=True); tot=[]
+    net=load(N,f,mode); N3=os.environ.get('NET3','nets/optimal3.npz')
+    if N3.endswith('.pt'):      # a network from three.py
+        from threeq import ThreeQ
+    S=Solver(N,net,ThreeQ(N3) if N3.endswith('.pt') else Three(N3),net.env[0]); S.frames=Frames(S.e); NF=int(os.environ.get('FRAMES',1)); fr=list(range(len(S.frames.L)))[::max(1,len(S.frames.L)//NF)][:NF]+[(0,m) for m in range(int(os.environ.get('ROOTS',0)))]; MG=int(os.environ.get('MARGIN',3)); S.e.atlas(int(os.environ.get('ATLAS',1000000))); print('exact zones: fold',S.e.ar,'3x3',S.t.ar,flush=True); tot=[]
     L=int(os.environ.get('LEN',0)) or None
     PUB=os.environ.get('PUB'); X=None; sols={}
     if PUB:      # the cubes of the public competition, from this number on, next to the best public solution
