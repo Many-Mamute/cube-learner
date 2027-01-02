@@ -1,6 +1,6 @@
 # Cube learner progress
 
-Updated 2027-01-02 12:10 UTC. Several variants train side by side; tap a name for its details.
+Updated 2027-01-02 12:17 UTC. Several variants train side by side; tap a name for its details.
 
 | Variant | Settings | Learning | Depth reached | Steps | Hours | Latest test |
 |---|---|---|---|---|---|---|
@@ -9,7 +9,7 @@ Updated 2027-01-02 12:10 UTC. Several variants train side by side; tap a name fo
 | [mlp](progress/mlp.md) | PAUSED 30 Dec (3x3 first) - plain network, width 512, blocks 2, reuse 4 | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 9,856,746 | 234.6 | 4x4 0/10 solved |
 | [mlp-centres](progress/mlp-centres.md) | plain network, width 512, blocks 2, reuse 4, same-coloured centres interchangeable | 3x3 | 2x2: 14/14 · 3x3: 30/30 | 6,297,191 | 117.0 | 3x3 10/10 solved |
 | [mlp-improved](progress/mlp-improved.md) | PAUSED 30 Dec (3x3 first) - plain network, width 512, blocks 2, reuse 4, improved targets/curriculum | 4x4 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 9,588,750 | 233.8 | 4x4 0/2 solved |
-| [optimal3](progress/optimal3.md) | 3x3 only, aims for optimal: walk-length answers, no centre twists, outer quarter turns, width 512, blocks 2 | 3x3 | 3x3 only, walks of 1 to 26 moves | 3,537,720 | 68.8 | 3x3 40/40 solved, at most 2.15 moves above optimal |
-| [optimal3-moves](progress/optimal3-moves.md) | 3x3 only, one look scores all 12 moves, learns from optimal3, body 1000-512, blocks 2 | 3x3 | 3x3 only, walks of 4 to 26 moves | 451,300 | 15.7 | 3x3 100/100 solved, at most 1.54 moves above optimal |
-| [optimal3-wide](progress/optimal3-wide.md) | 3x3 only, aims for optimal: walk-length answers, no centre twists, outer quarter turns, width 1024, blocks 2 | 3x3 | 3x3 only, walks of 1 to 26 moves | 1,046,360 | 68.3 | 3x3 10/10 solved, at most 2.00 moves above optimal |
-| [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 3x3 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 2,863,000 | 331.0 | 3x3 10/10 solved |
+| [optimal3](progress/optimal3.md) | 3x3 only, aims for optimal: walk-length answers, no centre twists, outer quarter turns, width 512, blocks 2 | 3x3 | 3x3 only, walks of 1 to 26 moves | 3,539,160 | 68.8 | 3x3 40/40 solved, at most 2.15 moves above optimal |
+| [optimal3-moves](progress/optimal3-moves.md) | 3x3 only, one look scores all 12 moves, learns from optimal3, body 1000-512, blocks 2 | 3x3 | 3x3 only, walks of 4 to 26 moves | 451,300 | 15.7 | 3x3 100/100 solved, at most 1.58 moves above optimal |
+| [optimal3-wide](progress/optimal3-wide.md) | 3x3 only, aims for optimal: walk-length answers, no centre twists, outer quarter turns, width 1024, blocks 2 | 3x3 | 3x3 only, walks of 1 to 26 moves | 1,055,610 | 68.6 | 3x3 10/10 solved, at most 2.00 moves above optimal |
+| [reuse8](progress/reuse8.md) | width 96, layers 3, reuse 8 | 3x3 | 2x2: 14/14 · 3x3: 30/30 · 4x4: 50/50 | 2,864,418 | 331.1 | 3x3 10/10 solved |
