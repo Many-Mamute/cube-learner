@@ -1,6 +1,6 @@
 # Cube learner progress: variant `optimal3-moves`
 
-Updated 2027-01-02 12:05 UTC · run 5 · 451,300 training steps · 15.7 h of training
+Updated 2027-01-02 12:10 UTC · run 5 · 451,300 training steps · 15.7 h of training
 
 **3x3 only: one look scores all 12 moves.** It learns from `optimal3`, which keeps training separately. Moves are quarter turns of the outer faces (a half turn counts as 2).
 
@@ -10,6 +10,7 @@ Goal before the 4x4: an average gap to optimal of 0.5 moves or less on all 100 t
 
 | When (UTC) | Best cubes kept | Solved | Avg moves | Seconds per cube | Avg gap to optimal (at most) | Solved optimally (at least) |
 |---|---|---|---|---|---|---|
+| 01-02 12:10 | 16,384 | 100/100 | 22.20 | 3.0 | 1.54 | 37% |
 | 01-02 11:36 | 16,384 | 100/100 | 22.24 | 3.2 | 1.58 | 37% |
 | 01-02 06:10 | 16,384 | 100/100 | 22.22 | 2.7 | 1.56 | 34% |
 | 01-02 05:36 | 16,384 | 100/100 | 22.30 | 2.9 | 1.64 | 35% |
